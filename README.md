@@ -46,22 +46,29 @@ reached the server: the test answers for tools that change something. Run it you
 
 ## Try it in five minutes
 
-Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). No database, no model and no key: the sample server is in this
-repository, and a scripted model plays the assistant.
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). No database, no model and no key: the payments server from
+the story above is in this repository, and a script plays the assistant, with the two mistakes qwen3:8b made.
 
 ```bash
+# in one window, from the repository root: the server
+dotnet run --project samples/demo-mcp-server-payments -- --port 5210
+
+# in another: the tests
 dotnet build McpSentinel.Cli.slnf
-cd samples/scenarios
+cd samples/scenarios-payments
 S=../../src/hosts/McpSentinel.Cli/bin/Debug/net10.0/sentinel
 
-$S discover --server inventory --env legacy-stdio   # the server's tools and what is wrong with them
-$S run inventory --report md:summary.md             # run the sample tests
+$S discover                              # the server's tools, and whether it speaks MCP correctly
+$S run tests --report md:summary.md      # ten tests: eight pass, two fail
+$S run tests/partial-refund-in-cents.yaml --catalog-override overrides/refund-in-cents.yaml   # the clearer description: passes
 ```
+
+With [Ollama](https://ollama.com), `$S run tests --models qwen3` asks a real model instead.
 
 For your own server, `sentinel init` writes the first project file, and `sentinel --help` lists the commands by purpose. Exit
 codes for CI: `0` passed · `1` failed · `2` could not be evaluated · `3` invalid input · `130` cancelled.
 
-A test is a YAML file ([format](docs/SCENARIO-FORMAT.md), [examples](samples/scenarios)).
+A test is a YAML file ([format](docs/SCENARIO-FORMAT.md), [examples](samples/scenarios-payments/tests)).
 
 ## The dashboard
 

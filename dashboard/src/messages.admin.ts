@@ -2,7 +2,7 @@
 export const dEn = {
   // Teams
   "teams.list": "All teams",
-  "teams.keyHint": "Lower-case, e.g. inventory. Projects refer to the team by it.",
+  "teams.keyHint": "Lower-case, e.g. payments. Projects refer to the team by it.",
   "teams.noGroup": "not mapped",
   "teams.none": "No team yet",
   "teams.noneText": "A team owns projects. Create the first one with “New team”.",
@@ -101,7 +101,7 @@ export const dEn = {
 export const dTr: Record<keyof typeof dEn, string> = {
   // Teams
   "teams.list": "Tüm ekipler",
-  "teams.keyHint": "Küçük harfle, ör. envanter. Projeler ekibi bu anahtarla anar.",
+  "teams.keyHint": "Küçük harfle, ör. odemeler. Projeler ekibi bu anahtarla anar.",
   "teams.noGroup": "bağlı değil",
   "teams.none": "Henüz ekip yok",
   "teams.noneText": "Projelerin sahibi bir ekiptir. İlk ekibi “Yeni ekip” düğmesiyle oluşturun.",

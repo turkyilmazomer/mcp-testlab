@@ -20,7 +20,7 @@ publish() { local project="$1" out="$2"; shift 2; dotnet publish "$project" -c R
 echo "==> Api";        publish src/platform/McpSentinel.Api/McpSentinel.Api.csproj "$OUT/app/api"
 cp -R dashboard/dist "$OUT/app/api/wwwroot"
 echo "==> worker";     publish src/hosts/McpSentinel.Worker/McpSentinel.Worker.csproj "$OUT/app/worker"
-echo "==> example";    publish samples/fixture-mcp-server-dotnet/McpSentinel.Fixtures.McpServer/McpSentinel.Fixtures.McpServer.csproj "$OUT/app/example"
+echo "==> example";    publish samples/demo-mcp-server-payments/McpSentinel.Samples.PaymentsServer.csproj "$OUT/app/example"
 echo "==> CLI";        publish src/hosts/McpSentinel.Cli/McpSentinel.Cli.csproj "$OUT/cli"
 echo "==> setup";      publish deployment/standalone/setup.cs "$OUT/setup" -p:DebugType=none "-p:PathMap=$HOME=/_"
 echo "==> start";      publish deployment/standalone/start.cs "$OUT/start" -p:DebugType=none "-p:PathMap=$HOME=/_"

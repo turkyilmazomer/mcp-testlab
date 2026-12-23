@@ -10,7 +10,11 @@ servers:
         transport: streamable-http
         url: http://127.0.0.1:5210/mcp
 models:
-  - key: qwen3
+  - key: scripted                 # not a model: a script that plays the assistant (models/assistant.script.yaml)
+    provider: scripted
+    model: scripted-assistant
+    script: models/assistant.script.yaml
+  - key: qwen3                    # a real one: sentinel run tests --models qwen3
     provider: ollama
     endpoint: http://127.0.0.1:11434
     model: qwen3:8b
@@ -22,5 +26,5 @@ agentProfiles:
     limits: { maxTurns: 6, maxToolCalls: 6 }
 defaults:
   environment: test
-  models: [qwen3]
+  models: [scripted]
   agentProfile: support-assistant

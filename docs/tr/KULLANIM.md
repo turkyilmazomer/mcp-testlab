@@ -11,7 +11,7 @@ geçerliyse orada ayrıca söylenir.
 
 ## 1. Ürün ne işe yarar?
 
-Şirketinizde yapay zekâ modellerinin kullanacağı MCP sunucuları geliştiriliyor olabilir: "sipariş ara", "stok sorgula",
+Şirketinizde yapay zekâ modellerinin kullanacağı MCP sunucuları geliştiriliyor olabilir: "müşteri ara", "ödeme sorgula",
 "iade başlat" gibi araçlar sunan servisler. MCP TestLab bu sunucuların:
 
 - MCP protokolünü doğru uygulayıp uygulamadığını,
@@ -77,8 +77,8 @@ Hepsine **Ctrl K** ile de gidilir. Eski adresler (yer imleri) yeni sayfalara yö
    varsa model de seçilir.
 2. **Yapay zekâyla test yaz**'a basın ve **Ne yazılsın?** sorusunda türü seçin:
    - **Asistan testleri:** yapay zekâ modeli, bir kullanıcının soracağı soruları ve asistanın hangi aracı kullanması
-     gerektiğini yazar. **Ne test edilmeli?** kutusuna isteğinizi yazın (ör. "Bir ürünün bir depodaki stoku sorulduğunda
-     miktar dönmeli").
+     gerektiğini yazar. **Ne test edilmeli?** kutusuna isteğinizi yazın (ör. "Bir müşterinin son ödemesi sorulduğunda
+     tutarı dönmeli").
    - **Araç testleri:** platform, araçların parametrelerinden doğrudan çağrılar çıkarır (sınır değerler, hatalı girdiler).
      Model kullanılmaz.
    - **İkisi birden.**
@@ -139,7 +139,7 @@ Taslaklar da girebilir. Komut satırında aynı seçim `--suite` ile çalıştı
   çalıştırmadan önce de söyler.
 - Araç testleri yalnızca bir kişinin **salt okunur** olarak sınıflandırdığı araçlar için üretilir; veri değiştiren ya da
   henüz sınıflandırılmamış bir araç test değerleriyle doğrudan çağrılmaz.
-- Yapay zekâ, kullanıcı cümlesinde geçmeyen bir değeri (ör. kimsenin söylemediği bir tarih, "İstanbul deposu" için "IST")
+- Yapay zekâ, kullanıcı cümlesinde geçmeyen bir değeri (ör. kimsenin söylemediği bir tarih, "25 dolar" için 2500)
   beklenti olarak yazarsa bu beklenti **bilgi amaçlı** kalır; onaylasanız bile testin sonucunu belirlemez.
 - Sunucu bir aracın parametrelerini değiştirirse o araç için verdiğiniz karar sıfırlanır ve yeniden onayınızı bekler.
 
@@ -198,7 +198,7 @@ eklenir ve projeye **Ayarlar → Üyeler**'den alınır.
 
 Sağ üstte adınızın altındaki menüde **Başlarken**'i açın. **Örneği kur ve çalıştır** düğmesi (platform yöneticisi
 yetkisi gerekir) sırasıyla bir ekip, bir proje,
-örnek bir stok MCP sunucusu, bir ağ kuralı ve bir test oluşturur, sonra testi çalıştırır. Her adım ekranda
+örnek bir ödeme MCP sunucusu, bir ağ kuralı ve bir test oluşturur, sonra testi çalıştırır. Her adım ekranda
 açıklanır. Sonunda "sonucu aç" bağlantısıyla geçen bir testin nasıl göründüğünü görürsünüz.
 
 Örnek, kurulumla birlikte gelen örnek sunucuya bağlanır. **Tek bilgisayar paketinde** ve **geliştirme kurulumunda**
@@ -246,7 +246,7 @@ bir düğmeye basmanız gerekmez.
 araç çağırmaz). Yanıt vermeyen sunucu, kartında, Testler sayfasında ve Genel bakışta kırmızı görünür: ne zamandan beri ve
 neden bağlanılamadığı yazar. Bu sırada testleri çalıştırılamaz; sunucu yanıt verince kendiliğinden açılır.
 
-- **Ad:** okunur bir ad (örneğin "Sipariş arama").
+- **Ad:** okunur bir ad (örneğin "Ödeme servisi").
 - **URL:** sunucunun MCP adresi (örneğin `https://mcp.sirketiniz.com/mcp`).
 - **Kimlik doğrulama:**
   - *Kimlik doğrulama yok* — açık sunucular için.

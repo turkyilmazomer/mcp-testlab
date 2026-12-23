@@ -26,7 +26,7 @@ Kılavuzda ve panoda bu sözcükler geçer. Hepsi bu kadardır.
 | Sözcük | Ne demek |
 |---|---|
 | **MCP sunucusu** | Test edeceğiniz şey. Bir yapay zekâ asistanının kullanabileceği **araçları** sunan servistir. |
-| **Araç** | Sunucunun yapabildiği tek bir iş: "stok sorgula", "dava ara" gibi. Her aracın bir adı ve parametreleri vardır. |
+| **Araç** | Sunucunun yapabildiği tek bir iş: "ödeme sorgula", "iade başlat" gibi. Her aracın bir adı ve parametreleri vardır. |
 | **Yapay zekâ servisi ve model** | *Servis*, modelin çalıştığı yerdir: bir adresi ve çoğu zaman bir token'ı vardır. *Model*, o servisteki modelin adıdır (örneğin `qwen3-27b`). Testlerde asistanı bu model oynar. |
 | **Worker** | Testleri gerçekten çalıştıran program. Bu kurulumda pano ile birlikte kendiliğinden başlar. |
 | **Gizli değer** | Bir token ya da şifre. Panoya bir kez yazılır, şifrelenerek saklanır, bir daha kimse göremez. |
@@ -175,7 +175,7 @@ Bu bölümü `admin` olarak bir kez yaparsınız. Sol menüde iki grup vardır: 
 ### B0. İsterseniz önce: hazır örnekle bir dakikada ilk test
 
 Kendi sunucunuza geçmeden önce ürünün baştan sona çalıştığını görmek isterseniz: sağ üstte adınızın
-altındaki menüden **Başlarken**, sonra **Örneği kur ve çalıştır**. Pano, paketle birlikte gelen ve `start` ile bu bilgisayarda başlayan örnek bir stok
+altındaki menüden **Başlarken**, sonra **Örneği kur ve çalıştır**. Pano, paketle birlikte gelen ve `start` ile bu bilgisayarda başlayan örnek bir ödeme
 sunucusuna bağlanır; bir proje (`ornek`), bir ağ kuralı, bir sunucu ve bir test oluşturur ve testi çalıştırır. Yaptığı
 her adımı sırayla yazar.
 
@@ -197,7 +197,7 @@ ile başlatın. Aynı sayfanın alt yarısı, aşağıdaki adımların kısa lis
 
 ### B2. Proje oluşturun
 
-**Ana sayfa → Yeni proje.** Bir ad yazın ("Sipariş Asistanı") ve **Oluştur ve sunucu ekle**'ye basın. Yalnızca ad
+**Ana sayfa → Yeni proje.** Bir ad yazın ("Destek Asistanı") ve **Oluştur ve sunucu ekle**'ye basın. Yalnızca ad
 gerekir.
 
 **Diğer ayarlar** kapalı gelir. Emin değilseniz açmayın; şunlar oradadır:
@@ -252,7 +252,7 @@ Projenizde **Sunucular**. İlk sunucuda form açık gelir; başka sunucu varsa *
 
 | Alan | Ne yazılır |
 |---|---|
-| **Ad** | Okunur bir ad: "Sipariş servisi" |
+| **Ad** | Okunur bir ad: "Ödeme servisi" |
 | **URL** | Sunucunun tam MCP adresi: `https://mcp.sirket.internal/mcp`. Sunucu aynı bilgisayardaysa `localhost` yerine sayıyla yazın: `http://127.0.0.1:…/mcp` |
 | **Kimlik doğrulama** | Sunucu token'ı nasıl bekliyorsa: çoğu sunucu için **Bearer token**. Özel bir başlıkta bekleniyorsa **Başlıkta değer** ve o başlığın adı (örneğin `X-Api-Key`). Token istemiyorsa **Kimlik doğrulama yok**. |
 | **Gizli değer** | Token'ın kendisini aynı formda yeni bir gizli değer olarak girin. Kaydedildikten sonra kimse göremez; sonradan **Ayarlar → Gizli değerler** sekmesinden değiştirilir. |
@@ -315,8 +315,8 @@ engelli kalır; bu doğrudur. Onları ancak bir test ortamında ve bilerek açı
 
 Bir test üç şeyden oluşur:
 
-1. **Kullanıcının cümlesi.** "AB-1234 ürününden İstanbul deposunda kaç tane var?"
-2. **Beklentiler.** Asistan bu cümle için ne yapmalı? "`stok_sorgula` aracını kullanmalı", "ürün kodu `AB-1234`
+1. **Kullanıcının cümlesi.** "pay_3Qc62HnB numaralı ödemeden 25 dolar iade et."
+2. **Beklentiler.** Asistan bu cümle için ne yapmalı? "`create_refund` aracını kullanmalı", "tutar `2500`
    olmalı".
 3. **Sonuç.** Test çalışınca model cümleyi okur, sunucunuzun araçlarını kullanır; pano her beklentinin tutup
    tutmadığına bakar. Hepsi tuttuysa **geçti**, biri tutmadıysa **kaldı**.
@@ -346,8 +346,8 @@ doldurun.
 **Yapay zekâyla test yaz**'a basın ve **Ne test edilmeli?** alanına, bir kullanıcının soracağı şeyleri kendi
 cümlelerinizle yazın. Ne kadar somut yazarsanız testler o kadar işe yarar:
 
-> Ürün koduyla stok sorulduğunda stok sorgulama aracı kullanılmalı. Depo listesi istendiğinde depo listeleme aracı
-> kullanılmalı. Var olmayan bir ürün kodu sorulduğunda asistan bunu kullanıcıya söylemeli.
+> Bir ödeme numarasıyla tutar sorulduğunda ödeme sorgulama aracı kullanılmalı. Açık itirazlar istendiğinde itirazları
+> listeleyen araç kullanılmalı. Var olmayan bir ödeme sorulduğunda asistan bunu kullanıcıya söylemeli.
 
 **Ne yazılsın?** altında **İkisi birden**'i seçin, **Kaç test** alanını 5'te bırakın ve **İki türü de yaz**'a basın. Model sunucunuzun araçlarına bakar ve test taslakları
 yazar; yarım dakika ile birkaç dakika arasında sürer. Bu adımda henüz hiçbir şey çalıştırılmaz.
@@ -368,8 +368,8 @@ sayfada yapılır:
 
 1. Testin satırındaki **Detay**'a basın. Test yanda açılan pencerede görünür.
 2. **Bu test ne yapar?** bölümünü ve altındaki **Kullanıcı ne diyor** cümlesini okuyun. Mantıklı mı?
-3. **Beklenen davranış** başlığının altında beklentiler tek tek yazar: "Asistan `stok_sorgula` aracını kullanır",
-   "`stok_sorgula` çağrısında `sku` = `AB-1234` olur" gibi. Her birini okuyun.
+3. **Beklenen davranış** başlığının altında beklentiler tek tek yazar: "Asistan `get_payment` aracını kullanır",
+   "`get_payment` çağrısında `payment_id` = `pay_3Qc62HnB` olur" gibi. Her birini okuyun.
 4. Hepsi doğruysa turuncu kutudaki **Onayla**'ya basın. Beklentiler sayılmaya başlar, test onaylanır ve satırdaki
    durum **Onaylı** olur. Yalnızca bazıları doğruysa o beklentilerin yanındaki **Onayla**'ya basın; yanlış olanı
    onaylamayın: onaylanmayan beklenti sonucu etkilemez.
@@ -381,7 +381,7 @@ yeşil **Onaylı** yazar.
 Bilmeniz gereken iki şey:
 
 - Yanında **bilgi amaçlı** yazan bir beklenti sonucu belirlemez; yalnızca tutup tutmadığı gösterilir. Model,
-  kullanıcının söylemediği bir değeri (örneğin "İstanbul" için `IST`) tahmin ettiğinde böyle işaretlenir.
+  kullanıcının söylemediği bir değeri (örneğin kimsenin söylemediği bir tarihi) tahmin ettiğinde böyle işaretlenir.
 - **Bu kurulumda onay tek adımdır**, çünkü kurulumu tek kişi kullanır: testi yazdıran kişi okur ve onaylar. İkinci bir
   kişinin de bakmasını isterseniz testin başlığına tıklayıp sayfasını açın; orada **Gözden geçirmeye gönder** vardır.
   Zorunlu değildir. Ekibin ortak kullandığı kurulumlarda kural tersidir (Bölüm D'nin sonu).
@@ -436,7 +436,7 @@ Kalan bir test iki şeyden birini söyler. Öğenin kaydını açıp hangisi old
 - **Asistan gerçekten yanlış yaptı.** Yanlış aracı seçti, yanlış değer gönderdi ya da sunucu yanlış cevap verdi.
   Testin işi budur: bir sorun buldunuz. Çoğu zaman çözüm sunucudadır: aracın **açıklaması** ya da parametre adları
   modelin doğru aracı seçmesine yetmiyordur. Sunucuyu geliştiren ekibe öğenin kaydını gösterin.
-- **Test yanlış bir şey bekliyordu.** Beklenti hatalıydı (örneğin model depo kodunu `IST` yerine `Istanbul` gönderdi
+- **Test yanlış bir şey bekliyordu.** Beklenti hatalıydı (örneğin model para birimini `usd` yerine `USD` gönderdi
   ve ikisi de kabul edilebilir). Panoda bir taslağın beklentisi değiştirilemez; aynı testi sayfanın üstündeki
   **Elle yaz** ile doğru beklentiyle yeniden yazın ve bundan sonra onu çalıştırın.
 

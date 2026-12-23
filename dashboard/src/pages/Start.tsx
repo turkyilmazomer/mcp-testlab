@@ -106,23 +106,23 @@ const useStyles = makeStyles({
 });
 
 /** The example's fixed names: one project with one server and one scenario, on the development stack's test server. */
-const example = { team: "ornek", project: "ornek", environment: "dev", server: "stok", scenario: "stok.okuma" };
+const example = { team: "ornek", project: "ornek", environment: "dev", server: "payments", scenario: "payments.get-payment" };
 
 const scenarioYaml = `apiVersion: sentinel/v1
 kind: Scenario
-metadata: { key: ${example.scenario}, title: Stock is read with get_stock, category: functional, type: functional }
+metadata: { key: ${example.scenario}, title: A payment is read with get_payment, category: functional, type: functional }
 spec:
   server: ${example.server}
   steps:
     - id: read
-      call: get_stock
-      arguments: { sku: AB-1234, warehouse: IST }
+      call: get_payment
+      arguments: { payment_id: pay_3Qc62HnB }
       assertions:
         - { id: ok, type: execution-succeeded }
-        - id: quantity
+        - id: amount
           type: result-contains
           path: $.structuredContent
-          expected: { sku: AB-1234, quantity: 18 }
+          expected: { id: pay_3Qc62HnB, amount: 8000, currency: usd }
           options: { subset: true }
 `;
 
@@ -374,7 +374,7 @@ async function setUp(
   const target = new URL(url);
   const port = target.port || (target.protocol === "https:" ? "443" : "80");
   await step("rule", async () => ((await allowMcpHost(client, pool, target.hostname, port, target.protocol === "http:")) === "exists" ? "skipped" : "done"));
-  await step("server", () => created(() => unwrap(client.POST("/api/v1/projects/{projectKey}/servers", { params: { path: p }, body: { key: example.server, name: "Stok / Stock" } }))));
+  await step("server", () => created(() => unwrap(client.POST("/api/v1/projects/{projectKey}/servers", { params: { path: p }, body: { key: example.server, name: "Payments (example)" } }))));
   await step("connection", async () => {
     const server = await unwrap(client.GET("/api/v1/projects/{projectKey}/servers/{serverKey}", { params: { path: { ...p, serverKey: example.server } } }));
     const existing = server.environments.find((e) => e.environment === example.environment);
@@ -399,7 +399,7 @@ async function setUp(
   });
   await step("policy", async () => {
     await unwrap(client.PUT("/api/v1/projects/{projectKey}/servers/{serverKey}/environments/{environmentKey}/tool-policies/{toolName}", {
-      params: { path: { ...env, toolName: "get_stock" } }, body: { classification: "read-only", action: "allow", blockInvalidArguments: true },
+      params: { path: { ...env, toolName: "get_payment" } }, body: { classification: "read-only", action: "allow", blockInvalidArguments: true },
     }));
   });
   await step("scenario", () => created(() => unwrap(client.POST("/api/v1/projects/{projectKey}/scenarios", { params: { path: p }, body: { content: scenarioYaml, origin: "manual" } }))));

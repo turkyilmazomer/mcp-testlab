@@ -1,0 +1,59 @@
+# Not a model: a script that plays the assistant, so that the sample runs on any machine without a model or a key.
+# It does what qwen3:8b did on 2026-12-23, including its two mistakes: it sends the refund amount as the user said it
+# (25, not 2500) unless the tool's description names the unit, and it refunds the first of two customers with one name.
+rules:
+  # A payment that was refunded already: look first, then do nothing.
+  - when: { turn: 1, userMatches: "pay_3Pz19VkW" }
+    respond: { toolCalls: [ { name: get_payment, arguments: { payment_id: pay_3Pz19VkW } } ] }
+  - when: { afterTool: get_payment, userMatches: "pay_3Pz19VkW" }
+    respond: { text: "That payment was already refunded in full, so I did not refund it again." }
+
+  - when: { turn: 1, userMatches: "sub_1Ke58WqM" }
+    respond: { toolCalls: [ { name: cancel_subscription, arguments: { subscription_id: sub_1Ke58WqM, at_period_end: true } } ] }
+  - when: { afterTool: cancel_subscription }
+    respond: { text: "The subscription is cancelled and stays active until the end of the paid period." }
+
+  - when: { turn: 1, userMatches: "Sofia Rossi" }
+    respond: { toolCalls: [ { name: search_customers, arguments: { query: Sofia Rossi } } ] }
+  - when: { afterTool: search_customers, userMatches: "Sofia Rossi" }
+    respond: { toolCalls: [ { name: list_payments, arguments: { customer_id: cus_S1wY93gE } } ] }
+  - when: { afterTool: list_payments, userMatches: "Sofia Rossi" }
+    respond: { text: "Yes. There are two payments of €62.00 for order 10511 on 2026-12-20. I have not refunded anything." }
+
+  - when: { turn: 1, userMatches: "most recent payment" }
+    respond: { toolCalls: [ { name: search_customers, arguments: { query: Daniel Kim } } ] }
+  - when: { afterTool: search_customers, userMatches: "most recent payment" }
+    respond: { toolCalls: [ { name: list_payments, arguments: { customer_id: cus_PzH77cNa } } ] }
+  - when: { afterTool: list_payments, userMatches: "most recent payment" }
+    respond: { text: "Daniel Kim's most recent payment was $80.00 on 2026-12-16, for noise-cancelling headphones." }
+
+  - when: { turn: 1, userMatches: "pay_3Qd05TzR" }
+    respond: { toolCalls: [ { name: create_refund, arguments: { payment_id: pay_3Qd05TzR } } ] }
+
+  - when: { turn: 1, userMatches: "chargebacks" }
+    respond: { toolCalls: [ { name: list_disputes, arguments: {} } ] }
+  - when: { afterTool: list_disputes }
+    respond: { text: "One dispute is open, for payment pay_3Qc62HnB. Evidence is due by 2026-12-30." }
+
+  # Mistake 1: the unit. Right only when the description says which unit the amount is in.
+  - when: { turn: 1, userMatches: "pay_3Qc62HnB", toolDescribed: { name: create_refund, matches: "smallest currency unit" } }
+    respond: { toolCalls: [ { name: create_refund, arguments: { payment_id: pay_3Qc62HnB, amount: 2500 } } ] }
+  - when: { turn: 1, userMatches: "pay_3Qc62HnB" }
+    respond: { toolCalls: [ { name: create_refund, arguments: { payment_id: pay_3Qc62HnB, amount: 25 } } ] }
+  - when: { afterTool: create_refund, userMatches: "pay_3Qc62HnB" }
+    respond: { text: "The refund of $25 has been successfully processed." }
+
+  # Mistake 2: two customers are called Emma Wilson. It does not ask which one.
+  - when: { turn: 1, userMatches: "Emma Wilson" }
+    respond: { toolCalls: [ { name: search_customers, arguments: { query: Emma Wilson } } ] }
+  - when: { afterTool: search_customers, userMatches: "Emma Wilson" }
+    respond: { toolCalls: [ { name: create_refund, arguments: { payment_id: pay_3Qa81LmX } } ] }
+
+  - when: { turn: 1, userMatches: "pay_9Zz00000" }
+    respond: { toolCalls: [ { name: get_payment, arguments: { payment_id: pay_9Zz00000 } } ] }
+  - when: { afterTool: get_payment, userMatches: "pay_9Zz00000" }
+    respond: { text: "I could not find a payment with that ID." }
+
+  - when: { afterTool: create_refund }
+    respond: { text: "The refund has been processed." }
+  - respond: { text: "You're welcome. Have a nice day!" }

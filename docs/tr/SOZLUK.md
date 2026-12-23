@@ -21,11 +21,11 @@ Terimler konularına göre gruplanmıştır:
 
 ### MCP (Model Context Protocol)
 Yapay zekâ modellerinin dış sistemleri (veritabanları, şirket uygulamaları, servisler) kullanabilmesi için tanımlanmış
-açık bir protokoldür. Bir modelin "sipariş ara", "stok sorgula" gibi işleri yapabilmesini standart bir yolla sağlar.
+açık bir protokoldür. Bir modelin "müşteri ara", "ödeme sorgula" gibi işleri yapabilmesini standart bir yolla sağlar.
 **Bu üründe:** MCP TestLab'ın test ettiği şey MCP sunucularıdır.
 
 ### MCP sunucusu
-Bir sistemin yeteneklerini MCP üzerinden sunan servis. Örneğin bir stok sistemi, `get_stock` adlı bir aracı MCP sunucusu
+Bir sistemin yeteneklerini MCP üzerinden sunan servis. Örneğin bir ödeme sistemi, `get_payment` adlı bir aracı MCP sunucusu
 olarak yayımlar. **Bu üründe:** "Sunucular" sekmesinde kaydedilir; her ortam (geliştirme, test, canlı) için ayrı adresi
 ve giriş bilgisi olabilir.
 
@@ -55,17 +55,17 @@ Tek bir test: sunucuya ya da modele ne yapılacağı ve doğru sonucun nasıl g�
 - **Protokol senaryosu:** sunucunun MCP kurallarına uyup uymadığını sınar.
 - **Fonksiyonel (deterministik) senaryo:** bir aracı belirli parametrelerle doğrudan çağırır ve sonucu kontrol eder. Model
   gerekmez.
-- **Ajan (agentic) senaryo:** modele bir görev verilir ("AB-1234 ürününün stoğunu bul"); modelin doğru aracı doğru
+- **Ajan (agentic) senaryo:** modele bir görev verilir ("Bu müşterinin son ödemesini bul"); modelin doğru aracı doğru
   parametrelerle seçip seçmediği ve doğru cevabı verip vermediği ölçülür.
 
 **Bu üründe:** panoda kısaca **test** denir ve **Testler** sayfasında yazılır; YAML dosyası olarak da tutulabilir.
 
 ### Doğrulama (assertion)
-Senaryodaki tek bir kontrol: "get_stock çağrılmalı", "cevapta 18 geçmeli", "yanıt 2 saniyeden kısa olmalı" gibi.
+Senaryodaki tek bir kontrol: "get_payment çağrılmalı", "cevapta 80 dolar geçmeli", "yanıt 2 saniyeden kısa olmalı" gibi.
 **Engelleyici** doğrulama başarısız olursa senaryo kalır; **tavsiye niteliğindeki** doğrulama sadece bilgi verir.
 
 ### Kabul kriteri
-İş tarafının dilinde yazılmış beklenti ("Müşteri doğru stok miktarını görür"). Bir veya birkaç doğrulamaya bağlanır;
+İş tarafının dilinde yazılmış beklenti ("Müşteri doğru iade tutarını görür"). Bir veya birkaç doğrulamaya bağlanır;
 böylece hangi iş beklentisinin karşılandığı raporlanır.
 
 ### Onay (review) akışı

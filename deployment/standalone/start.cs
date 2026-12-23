@@ -70,12 +70,12 @@ try
     // machine only, on the port after the dashboard's. Without it the page's example had nothing to connect to here.
     string? exampleUrl = null, exampleTrouble = null;
     Process? example = null;
-    if (File.Exists(Path.Combine(app, "example", "McpSentinel.Fixtures.McpServer.dll")) && !args.Contains("--no-example"))
+    if (File.Exists(Path.Combine(app, "example", "McpSentinel.Samples.PaymentsServer.dll")) && !args.Contains("--no-example"))
     {
         var port = settings.Port + 1;
         if (PortIsFree(port))
         {
-            example = Start("example", "McpSentinel.Fixtures.McpServer.dll", [], $"--http --port {port}");
+            example = Start("example", "McpSentinel.Samples.PaymentsServer.dll", [], $"--port {port}");
             exampleUrl = $"http://127.0.0.1:{port}/mcp";
         }
         else exampleTrouble = $"port {port} is in use by another program";

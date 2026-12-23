@@ -48,11 +48,11 @@ const example = (overrides: Record<string, Handler> = {}): Record<string, Handle
   "GET /api/v1/network-rules": ok([]),
   "POST /api/v1/network-rules": () => Response.json({}, { status: 201 }),
   "POST /api/v1/projects/ornek/servers": () => Response.json({}, { status: 201 }),
-  "GET /api/v1/projects/ornek/servers/stok": ok({ key: "stok", name: "Stok", status: "active", environments: [], etag: '"s"' }),
-  "PUT /api/v1/projects/ornek/servers/stok/environments/dev": ok({}),
-  "POST /api/v1/projects/ornek/servers/stok/environments/dev/discoveries": () => Response.json({ id: "d1" }, { status: 201 }),
+  "GET /api/v1/projects/ornek/servers/payments": ok({ key: "payments", name: "Payments (example)", status: "active", environments: [], etag: '"s"' }),
+  "PUT /api/v1/projects/ornek/servers/payments/environments/dev": ok({}),
+  "POST /api/v1/projects/ornek/servers/payments/environments/dev/discoveries": () => Response.json({ id: "d1" }, { status: 201 }),
   "GET /api/v1/projects/ornek/discoveries/d1": ok({ id: "d1", status: "completed", snapshot: { toolCount: 5 } }),
-  "PUT /api/v1/projects/ornek/servers/stok/environments/dev/tool-policies/get_stock": ok({}),
+  "PUT /api/v1/projects/ornek/servers/payments/environments/dev/tool-policies/get_payment": ok({}),
   "POST /api/v1/projects/ornek/scenarios": () => Response.json({}, { status: 201 }),
   "POST /api/v1/projects/ornek/executions": () => Response.json({ id: "e1" }, { status: 201 }),
   ...overrides,
@@ -71,13 +71,13 @@ describe("getting started", () => {
     expect(screen.getByText("10 of 10 done")).toBeInTheDocument();
     expect(sent.map((s) => `${s.method} ${s.path}`)).toEqual([
       "POST /api/v1/teams", "POST /api/v1/projects", "POST /api/v1/worker-pools", "POST /api/v1/network-rules", "POST /api/v1/projects/ornek/servers",
-      "PUT /api/v1/projects/ornek/servers/stok/environments/dev", "POST /api/v1/projects/ornek/servers/stok/environments/dev/discoveries",
-      "PUT /api/v1/projects/ornek/servers/stok/environments/dev/tool-policies/get_stock", "POST /api/v1/projects/ornek/scenarios", "POST /api/v1/projects/ornek/executions",
+      "PUT /api/v1/projects/ornek/servers/payments/environments/dev", "POST /api/v1/projects/ornek/servers/payments/environments/dev/discoveries",
+      "PUT /api/v1/projects/ornek/servers/payments/environments/dev/tool-policies/get_payment", "POST /api/v1/projects/ornek/scenarios", "POST /api/v1/projects/ornek/executions",
     ]);
     expect(sent[3]!.body).toEqual({ purpose: "mcp", workerPool: "dev", hostPattern: "fixture-mcp", cidr: null, ports: "8080", allowHttp: true });
     expect(sent[5]!.body).toMatchObject({ connection: { transport: "streamable-http", url: "http://fixture-mcp:8080/mcp" }, defaultToolAction: "block", workerPool: "dev" });
     expect(sent[7]!.body).toEqual({ classification: "read-only", action: "allow", blockInvalidArguments: true });
-    expect((sent[9]!.body as { scenarios: string[] }).scenarios[0]).toContain("call: get_stock");
+    expect((sent[9]!.body as { scenarios: string[] }).scenarios[0]).toContain("call: get_payment");
   });
 
   it("says which step failed and where to look", async () => {

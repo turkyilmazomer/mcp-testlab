@@ -2,7 +2,7 @@
 
 `sentinel`, bir MCP sunucusunu kendi bilgisayarınızda ya da merkezi platformda test eden komut satırı aracıdır. Bu
 rehber ilk kullanımdan CI/CD'ye kadar adım adım gider. Buradaki her komut gerçek söz dizimiyle yazılmıştır (bir test
-her birini CLI'ın kendi ayrıştırıcısından geçirir); örnekler depodaki örnek projeyle (`samples/scenarios`) çalışır.
+her birini CLI'ın kendi ayrıştırıcısından geçirir); örnekler depodaki örnek projeyle (`samples/scenarios-payments`) çalışır.
 
 Komutların çıktıları ve yardım metinleri İngilizcedir (araçlar ve CI kayıtları için her makinede aynıdır).
 
@@ -50,8 +50,8 @@ olarak bildirir.
 
 ```bash
 sentinel init                                                    # terminalde: sunucunun adresini ya da başlatma komutunu sorar
-sentinel init --url https://stok.dev.sirket.internal/mcp --auth bearer
-sentinel init --server inventory --command "npx -y stok-mcp-sunucusu --stdio"
+sentinel init --url https://odeme.dev.sirket.internal/mcp --auth bearer
+sentinel init --server payments --command "npx -y odeme-mcp-sunucusu --stdio"
 ```
 
 `init` var olan bir dosyanın üzerine asla yazmaz, yazdığı dosyayı önce kendi denetiminden geçirir ve sonraki
@@ -66,16 +66,16 @@ modeller kullanılır. CLI onu komutu çalıştırdığınız klasörde ve üst 
 apiVersion: sentinel/v1
 kind: Project
 metadata:
-  project: stok-servisi            # merkezi platformda çalıştıracaksanız: platformdaki proje anahtarı
+  project: odeme-servisi            # merkezi platformda çalıştıracaksanız: platformdaki proje anahtarı
 platform:
   url: https://sentinel.sirket.internal   # isteğe bağlı; SENTINEL_URL ya da --platform da olur
 servers:
-  - key: inventory
+  - key: payments
     environments:
       dev:
         transport: streamable-http         # stdio | streamable-http | legacy-sse
-        url: https://stok.dev.sirket.internal/mcp
-        auth: { type: bearer, token: "${secret:STOK_TOKEN}" }   # gizli değer asla dosyaya yazılmaz
+        url: https://odeme.dev.sirket.internal/mcp
+        auth: { type: bearer, token: "${secret:ODEME_TOKEN}" }   # gizli değer asla dosyaya yazılmaz
 models:
   - key: local-qwen
     provider: openai-compatible
@@ -110,11 +110,11 @@ Hatalar `dosya(satır,sütun): error KOD: açıklama` biçimindedir; satır ve s
 | Birden çok başlık | `headers: { user_token: "${secret:AD}", X-Test-User: "1001" }` | Gizli olanlar `SENTINEL_SECRET_AD`; gizli olmayan doğrudan yazılır (sayıları tırnak içine alın) |
 | Bir kişinin hesabı (OAuth) | `{ type: oauth }` | `sentinel auth login` (aşağıda) |
 
-Gizli değerler YAML'a yazılmaz. `${secret:STOK_TOKEN}` yazdığınızda CLI değeri `SENTINEL_SECRET_STOK_TOKEN` ortam
+Gizli değerler YAML'a yazılmaz. `${secret:ODEME_TOKEN}` yazdığınızda CLI değeri `SENTINEL_SECRET_ODEME_TOKEN` ortam
 değişkeninden okur (kural: `SENTINEL_SECRET_` + ad). Değişken yoksa komut bunu adıyla söyler ve çıkış kodu 3 olur:
 
 ```bash
-export SENTINEL_SECRET_STOK_TOKEN=...     # gizli tutun; CI'da gizli değişken olarak tanımlayın
+export SENTINEL_SECRET_ODEME_TOKEN=...     # gizli tutun; CI'da gizli değişken olarak tanımlayın
 ```
 
 **Kısa ömürlü token'lar: değeri bir komut versin.** Token birkaç dakikada bir değişiyorsa onu elle taşımak yerine alan
@@ -145,10 +145,10 @@ rapora yazılmaz.
 **OAuth isteyen sunucular.** Bu, *test edilen MCP sunucusuna* giriştir; platforma giriş (§9) ayrı bir şeydir.
 
 ```bash
-sentinel auth login --server inventory             # tarayıcıda sunucunun kendi giriş sayfası açılır
+sentinel auth login --server payments             # tarayıcıda sunucunun kendi giriş sayfası açılır
 sentinel auth login --url https://mcp.example.com/mcp    # sentinel.yaml olmadan
-sentinel auth status --server inventory
-sentinel auth export --server inventory            # CI ya da platform sırrı için; çıktı gizlidir
+sentinel auth status --server payments
+sentinel auth export --server payments            # CI ya da platform sırrı için; çıktı gizlidir
 ```
 
 Giriş bilgisi yalnızca bu bilgisayarda saklanır; token'lar hiçbir çıktıya yazılmaz.
@@ -160,8 +160,8 @@ Giriş bilgisi yalnızca bu bilgisayarda saklanır; token'lar hiçbir çıktıya
 ## 6. Sunucuyu keşfedin: `sentinel discover`
 
 ```bash
-sentinel discover --server inventory
-sentinel discover --server inventory --env dev --sarif discovery.sarif --out discovery.json
+sentinel discover --server payments
+sentinel discover --server payments --env dev --sarif discovery.sarif --out discovery.json
 ```
 
 Bağlanır, araçları listeler, protokol uyumluluk kurallarını ve araç tanımı denetimlerini çalıştırır. Projede tek bir
@@ -176,9 +176,9 @@ sentinel probe --model local-qwen
 ## 7. Test senaryosu üretin: `sentinel generate`
 
 ```bash
-sentinel coverage scenarios --server inventory                 # mevcut senaryolar hangi araçları deniyor?
-sentinel generate scenarios --server inventory --no-llm        # yalnızca araç şemalarından hesaplanan testler
-sentinel generate scenarios --server inventory --model local-qwen --count 5 --out drafts
+sentinel coverage scenarios --server payments                 # mevcut senaryolar hangi araçları deniyor?
+sentinel generate scenarios --server payments --no-llm        # yalnızca araç şemalarından hesaplanan testler
+sentinel generate scenarios --server payments --model local-qwen --count 5 --out drafts
 ```
 
 Üretilen dosyalar **taslaktır**: içlerindeki beklentiler `confirmed: false` taşır. Onaylanmamış bir taslak çalışır
@@ -189,8 +189,8 @@ Beklentiyi okuyun; doğruysa `confirmed: true` yapın. Mevcut dosyaların üzeri
 (OpenAI chat formatı) bir JSON dosyasına kaydedin:
 
 ```bash
-sentinel import-conversation konusma.json --server inventory
-sentinel import-conversation konusma.json --server inventory --turn 1 --out drafts
+sentinel import-conversation konusma.json --server payments
+sentinel import-conversation konusma.json --server payments --turn 1 --out drafts
 ```
 
 Kullanıcının söyledikleri testin girdisi olur; asistanın çağırdığı araçlar ve parametreler `confirmed: false` beklentilere
@@ -408,7 +408,7 @@ Hatalar ne olduğunu, neyle ilgili olduğunu, ne yapılacağını ve aranabilir 
 
 ```
 Connection: FAILED — Could not establish an MCP session (streamable-http): Connection refused (127.0.0.1:8080)
-  Server: inventory · environment: dev
+  Server: payments · environment: dev
   Address: http://127.0.0.1:8080/mcp
   Possible causes: the server is not running; the address, port or command is wrong; the server needs a sign-in that is missing or was refused.
   Fix: check that the server is running and that its entry in sentinel.yaml (url or command) is right. --verbose shows more.

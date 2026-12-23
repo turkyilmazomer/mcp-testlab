@@ -92,7 +92,7 @@ services:
       Sentinel__Authentication__Authority: https://keycloak.localhost:18444/realms/sentinel
       Sentinel__Authentication__ClientSecret: ${DASHBOARD_CLIENT_SECRET:?run ./setup.sh}
       Sentinel__Authentication__GroupsClaim: groups
-      Sentinel__Example__ServerUrl: http://fixture-mcp:8080/mcp   # the example server of the Getting-started page, as the worker reaches it
+      Sentinel__Example__ServerUrl: http://payments-demo:8080/mcp   # the example server of the Getting-started page, as the worker reaches it
       Sentinel__DataProtection__CertificatePath: /certs/keyring.pfx
       Sentinel__DataProtection__CertificatePassword: ${KEYRING_PASSWORD:?run ./setup.sh}
       Sentinel__Bootstrap__PlatformAdminSubject: ${BOOTSTRAP_ADMIN_SUBJECT}
