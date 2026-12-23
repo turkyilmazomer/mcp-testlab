@@ -148,7 +148,7 @@ public static partial class SentinelCli
             "sentinel run inventory",
             "sentinel run inventory --models scripted-inventory --trials 3 --report junit:results.xml --report html:report.html",
             "sentinel run inventory --gate gates/release.yaml --baseline baseline/report.json",
-            "sentinel run inventory --env test-member,test-organizer --allow-exec",
+            "sentinel run inventory --env test-user,test-admin --allow-exec",
             "On the platform (--remote; needs SENTINEL_URL and SENTINEL_TOKEN; nothing runs on this machine):",
             "sentinel run inventory --remote --wait --report junit:results.xml",
             "sentinel run --remote --wait --dataset gold --gate release --baseline last-release",

@@ -54,7 +54,7 @@ servers:
         auth:
           type: bearer                  # none | bearer | header | oauth (a person's delegated sign-in, below)
           token: ${secret:INVENTORY_TEST_TOKEN}
-      test-manager:                     # the same server as another person: a second environment, not a new concept
+      test-admin:                       # the same server as another person: a second environment, not a new concept
         transport: streamable-http
         url: https://inventory-mcp.test.example.internal/mcp
         headers:                        # any further headers: a literal or exactly one ${secret:NAME} each
@@ -128,8 +128,8 @@ would end the same way. `sentinel discover` judges no conformance rule on a refu
 project, built-in. The report names the value used and where it came from. `item` includes everything else: with slow
 tools raise it too.
 
-**Several people, several environments.** To test a server as a member and as an organizer, give it two environments and
-run them together: `sentinel run --env test-member,test-organizer`. Every scenario runs in each of them; a scenario with
+**Several people, several environments.** To test a server as an ordinary user and as an administrator, give it two environments and
+run them together: `sentinel run --env test-user,test-admin`. Every scenario runs in each of them; a scenario with
 its own `spec.environment` runs only there. Reports name the environment of every scenario and count per environment, and
 a comparison with a baseline compares each environment with itself.
 
