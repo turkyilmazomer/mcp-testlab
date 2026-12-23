@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcp-sentinel.invalid/schemas/sentinel-v1/catalog-override.schema.json",
+  "title": "MCP TestLab catalog override (sentinel/v1)",
+  "description": "Other tool descriptions for one run, shown to the model instead of the server's: try a wording before changing the server. See docs/SCENARIO-FORMAT.md §12.4.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": { "const": "sentinel/v1" },
+    "kind": { "const": "CatalogOverride" },
+    "metadata": {
+      "type": "object",
+      "required": ["key"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$" },
+        "title": { "type": "string", "maxLength": 200 }
+      },
+      "additionalProperties": false
+    },
+    "spec": {
+      "type": "object",
+      "required": ["server", "tools"],
+      "properties": {
+        "server": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$", "description": "Server key from sentinel.yaml." },
+        "tools": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 500,
+          "propertyNames": { "minLength": 1, "maxLength": 256 },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["description"],
+            "properties": { "description": { "type": "string", "maxLength": 20000, "description": "What the model reads instead of the server's description. May be empty." } },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

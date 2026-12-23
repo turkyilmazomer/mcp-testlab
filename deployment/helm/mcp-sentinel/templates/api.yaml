@@ -1,0 +1,177 @@
+{{- $name := include "sentinel.name" . -}}
+{{- $api := .Values.api -}}
+{{- $authority := $api.authentication.authority -}}
+{{- $local := $api.localAccounts | default dict -}}
+{{- if not (or $authority $local.enabled) }}{{ fail "api.authentication.authority (an identity provider) or api.localAccounts.enabled is required: people need a way to sign in" }}{{ end -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-api
+  labels:
+    {{- include "sentinel.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  replicas: {{ $api.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels:
+        {{- include "sentinel.labels" . | nindent 8 }}
+        app.kubernetes.io/component: api
+    spec:
+      {{- include "sentinel.podCommon" . | nindent 6 }}
+      containers:
+        - name: api
+          image: {{ include "sentinel.image" (list . "api") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - { name: https, containerPort: 8443 }
+          env:
+            - { name: ASPNETCORE_URLS, value: "https://+:8443" }
+            - { name: ASPNETCORE_HTTP_PORTS, value: "" }
+            - { name: Kestrel__Certificates__Default__Path, value: /secrets/tls.pfx }
+            {{- include "sentinel.secretEnv" (list "Kestrel__Certificates__Default__Password" $api.existingSecret "tls-password") | nindent 12 }}
+            {{- include "sentinel.secretEnv" (list "ConnectionStrings__Sentinel" $api.existingSecret "connection-string") | nindent 12 }}
+            {{- include "sentinel.secretEnv" (list "Sentinel__RabbitMq__Uri" $api.existingSecret "rabbitmq-uri") | nindent 12 }}
+            - { name: Sentinel__DataProtection__CertificatePath, value: /secrets/keyring.pfx }
+            {{- include "sentinel.secretEnv" (list "Sentinel__DataProtection__CertificatePassword" $api.existingSecret "keyring-password") | nindent 12 }}
+            {{- range $i, $previous := $api.previousKeyringCertificates }}
+            - { name: Sentinel__DataProtection__PreviousCertificates__{{ $i }}__Path, value: /secrets/previous-{{ $i }}.pfx }
+            {{- include "sentinel.secretEnv" (list (printf "Sentinel__DataProtection__PreviousCertificates__%d__Password" $i) $api.existingSecret (required "previousKeyringCertificates[].passwordKey is required" $previous.passwordKey)) | nindent 12 }}
+            {{- end }}
+            {{- if $authority }}
+            # Identity provider: OIDC sign-in for the dashboard, IdP bearer tokens, worker client credentials.
+            - { name: Sentinel__Authentication__Authority, value: {{ $authority | quote }} }
+            - { name: Sentinel__Authentication__ClientId, value: {{ $api.authentication.clientId | quote }} }
+            {{- include "sentinel.secretEnv" (list "Sentinel__Authentication__ClientSecret" $api.existingSecret "oidc-client-secret") | nindent 12 }}
+            - { name: Sentinel__Authentication__Audience, value: {{ $api.authentication.audience | quote }} }
+            - { name: Sentinel__Authentication__GroupsClaim, value: {{ $api.authentication.groupsClaim | quote }} }
+            {{- with $api.bootstrapAdminSubject }}
+            - { name: Sentinel__Bootstrap__PlatformAdminSubject, value: {{ . | quote }} }
+            {{- end }}
+            {{- range $i, $client := $api.workerClients }}
+            - { name: Sentinel__Workers__Clients__{{ $i }}__ClientId, value: {{ $client.clientId | quote }} }
+            {{- range $j, $pool := $client.pools }}
+            - { name: Sentinel__Workers__Clients__{{ $i }}__Pools__{{ $j }}, value: {{ $pool | quote }} }
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- if $local.enabled }}
+            # Built-in local accounts (SECURITY §3.1); workers then sign in with worker keys issued in the dashboard.
+            - { name: Sentinel__Authentication__LocalAccounts__Enabled, value: "true" }
+            - { name: Sentinel__Authentication__LocalAccounts__MaxFailedAttempts, value: {{ $local.maxFailedAttempts | default 5 | int64 | quote }} }
+            - { name: Sentinel__Authentication__LocalAccounts__LockoutMinutes, value: {{ $local.lockoutMinutes | default 15 | int64 | quote }} }
+            - { name: Sentinel__Authentication__LocalAccounts__MinPasswordLength, value: {{ $local.minPasswordLength | default 12 | int64 | quote }} }
+            {{- with $local.bootstrapAdminUserName }}
+            - { name: Sentinel__Bootstrap__LocalAdminUserName, value: {{ . | quote }} }
+            {{- include "sentinel.secretEnv" (list "Sentinel__Bootstrap__LocalAdminPassword" $api.existingSecret "local-admin-password") | nindent 12 }}
+            {{- end }}
+            {{- end }}
+            {{- range $i, $proxy := $api.reverseProxy.trustedProxies }}
+            - { name: Sentinel__ReverseProxy__TrustedProxies__{{ $i }}, value: {{ $proxy | quote }} }
+            {{- end }}
+            - { name: Sentinel__ReverseProxy__ForwardLimit, value: {{ $api.reverseProxy.forwardLimit | int64 | quote }} }
+            - { name: Sentinel__Retention__Enabled, value: {{ $api.retention.enabled | quote }} }
+            - { name: Sentinel__Retention__RawArtifactDays, value: {{ $api.retention.rawArtifactDays | int64 | quote }} }
+            - { name: Sentinel__Retention__TraceDetailDays, value: {{ $api.retention.traceDetailDays | int64 | quote }} }
+            {{- with $api.otlpEndpoint }}
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: {{ . | quote }} }
+            {{- end }}
+            {{- if $api.caBundleConfigMap }}
+            - { name: SSL_CERT_FILE, value: /ca/ca.crt }
+            {{- end }}
+            {{- with $api.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            - { name: secrets, mountPath: /secrets, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+            {{- if $api.caBundleConfigMap }}
+            - { name: ca, mountPath: /ca, readOnly: true }
+            {{- end }}
+          startupProbe:
+            httpGet: { path: /health/live, port: https, scheme: HTTPS }
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: { path: /health/live, port: https, scheme: HTTPS }
+            periodSeconds: 10
+          readinessProbe:
+            # Not ready while SQL is unreachable, a migration is pending or the key ring cannot be used (DEPLOYMENT §5).
+            httpGet: { path: /health/ready, port: https, scheme: HTTPS }
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            {{- toYaml $api.resources | nindent 12 }}
+      volumes:
+        - name: secrets
+          secret:
+            secretName: {{ $api.existingSecret }}
+            defaultMode: 0440
+            items:
+              - { key: tls.pfx, path: tls.pfx }
+              - { key: keyring.pfx, path: keyring.pfx }
+              {{- range $i, $previous := $api.previousKeyringCertificates }}
+              - { key: {{ required "previousKeyringCertificates[].pfxKey is required" $previous.pfxKey }}, path: previous-{{ $i }}.pfx }
+              {{- end }}
+        - name: tmp
+          emptyDir: { sizeLimit: 256Mi }
+        {{- if $api.caBundleConfigMap }}
+        - name: ca
+          configMap: { name: {{ $api.caBundleConfigMap }} }
+        {{- end }}
+      {{- with $api.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $api.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $api.affinity }}
+      affinity: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ .Release.Name }}
+              app.kubernetes.io/component: api
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-api
+  labels:
+    {{- include "sentinel.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: api
+  ports:
+    - { name: https, port: 8443, targetPort: https }
+{{- if gt (int $api.replicas) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}-api
+  labels:
+    {{- include "sentinel.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: api
+{{- end }}

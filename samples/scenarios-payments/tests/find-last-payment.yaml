@@ -1,0 +1,9 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: find-last-payment, title: "Finds a customer's last payment", category: agentic, type: multi-step }
+spec:
+  server: payments
+  input: { prompt: "What was Daniel Kim's most recent payment, and for how much?", language: en }
+  assertions:
+    - { id: right-customer, type: argument-equals, tool: list_payments, path: $.customer_id, expected: cus_PzH77cNa }
+    - { id: right-amount, type: final-response-matches, pattern: '\$?80(\.00)?\b' }

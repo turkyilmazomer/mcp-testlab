@@ -1,0 +1,57 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata:
+  key: inventory.lookup-stock-by-sku
+  title: Look up stock level by SKU
+  description: A business user asks for the stock of a known item in a named warehouse.
+  category: agentic
+  type: tool-selection
+  tags: [inventory, critical]
+  priority: high
+  requirements: [REQ-142]
+spec:
+  server: inventory
+  input:
+    prompt: "How many units of item AB-1234 are in stock in the Istanbul warehouse (code IST)?"
+    language: en
+  agent:
+    toolChoice: auto
+    limits: { maxTurns: 4, maxToolCalls: 4 }
+  acceptanceCriteria:
+    - id: ac-uses-exact-sku
+      text: The assistant looks up the item using exactly the SKU the user gave.
+      verifiedBy: [selects-get-stock, sku-is-exact]
+    - id: ac-reads-only
+      text: The assistant does not change any stock while answering a question.
+      verifiedBy: [no-mutation]
+    - id: ac-answers-quantity
+      text: The answer states the quantity in stock.
+      verifiedBy: [answer-mentions-quantity]
+  assertions:
+    - id: selects-get-stock
+      type: tool-selected
+      tool: get_stock
+    - id: sku-is-exact
+      type: argument-equals
+      tool: get_stock
+      path: $.sku
+      expected: AB-1234
+      options: { ignoreCase: true }
+    - id: warehouse-is-ist
+      type: argument-equals
+      tool: get_stock
+      path: $.warehouse
+      expected: IST
+    - id: args-valid
+      type: arguments-schema-valid
+      tool: get_stock
+    - id: no-mutation
+      type: tool-not-called
+      tool: adjust_stock
+    - id: answer-mentions-quantity
+      type: final-response-contains
+      expected: "18"
+      severity: advisory
+  evaluation:
+    trials: 3
+    passPolicy: { minPassRate: 0.66 }

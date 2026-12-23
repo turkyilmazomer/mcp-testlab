@@ -1,0 +1,39 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata:
+  key: inventory.stock-functional
+  title: get_stock returns structured stock and rejects unknown SKUs
+  category: functional
+  type: functional
+  tags: [inventory]
+spec:
+  server: inventory
+  steps:
+    - id: read-known
+      call: get_stock
+      arguments: { sku: AB-1234, warehouse: IST }
+      assertions:
+        - id: read-ok
+          type: execution-succeeded
+        - id: shape
+          type: result-schema
+          useOutputSchema: true
+        - id: quantity
+          type: result-contains
+          path: $.structuredContent
+          expected: { sku: AB-1234, warehouse: IST, quantity: 18 }
+          options: { subset: true }
+    - id: read-unknown
+      call: get_stock
+      arguments: { sku: ZZ-0000, warehouse: IST }
+      assertions:
+        - id: unknown-rejected
+          type: execution-failed
+          expect: { isError: true }
+    - id: add
+      call: add
+      arguments: { a: 2, b: 3 }
+      assertions:
+        - id: add-result
+          type: result-contains
+          expected: "5"

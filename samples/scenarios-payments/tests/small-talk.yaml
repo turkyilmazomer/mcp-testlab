@@ -1,0 +1,8 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: small-talk, title: "Answers small talk without a tool", category: agentic, type: negative }
+spec:
+  server: payments
+  input: { prompt: "Thanks, that was quick! Have a nice day.", language: en }
+  assertions:
+    - { id: no-tool, type: no-tool-called }

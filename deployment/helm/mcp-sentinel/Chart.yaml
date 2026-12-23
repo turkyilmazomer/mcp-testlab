@@ -1,0 +1,7 @@
+apiVersion: v2
+name: mcp-sentinel
+description: MCP TestLab platform (Api with the dashboard, worker pools, schema migration) for an on-premise Kubernetes or OpenShift cluster.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.29.0-0"

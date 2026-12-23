@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="Corvus.Text.Json.Validator" />
+    <PackageReference Include="Meziantou.Framework.JsonPath" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../../schemas/sentinel-v1/*.json" LogicalName="schemas/sentinel-v1/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="McpSentinel.Scenarios.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>sentinel</AssemblyName>
+    <RootNamespace>McpSentinel.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../engine/McpSentinel.Orchestration/McpSentinel.Orchestration.csproj" />
+    <ProjectReference Include="../../shared/McpSentinel.Contracts/McpSentinel.Contracts.csproj" />
+  </ItemGroup>
+</Project>

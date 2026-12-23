@@ -1,0 +1,26 @@
+{
+  "id": "chatcmpl-MCLFNBSRZQ2DXPB34XRA3FSDD2",
+  "object": "chat.completion",
+  "created": 1797495129,
+  "model": "qwen3:8b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "The Istanbul warehouse (IST) has **42 units** of item AB-1234 in stock. Let me know if you need further assistance!",
+        "reasoning": "Okay, the user asked how many units of item AB-1234 are in stock in the Istanbul warehouse (code IST). I used the get_stock function to retrieve that information. The response from the tool says the quantity is 42. So, I just need to present this answer clearly. Let me check if there's anything else the user might need. They might want to know what to do next, like place an order or check another item. But since they didn't ask for anything else, I'll stick to answering the original question. Make sure the response is straightforward and confirms the stock level.\n"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 334,
+    "prompt_tokens_details": {
+      "cached_tokens": 275
+    },
+    "completion_tokens": 162,
+    "total_tokens": 496
+  }
+}

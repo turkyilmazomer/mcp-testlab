@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcp-sentinel.invalid/schemas/sentinel-v1/scenario.schema.json",
+  "title": "MCP TestLab scenario (sentinel/v1)",
+  "description": "Normative schema of a Scenario document. See docs/SCENARIO-FORMAT.md. Engine v1 (M1) assertion types only; unknown types are rejected so that an older engine never silently ignores a check.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": { "const": "sentinel/v1" },
+    "kind": { "const": "Scenario" },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "spec": { "$ref": "#/$defs/spec" },
+    "platform": { "$ref": "#/$defs/platformBlock" }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "metadata": { "properties": { "category": { "const": "agentic" } }, "required": ["category"] } } },
+      "then": { "properties": { "spec": { "required": ["input"], "properties": { "steps": false, "protocol": false } } } }
+    },
+    {
+      "if": { "properties": { "metadata": { "properties": { "category": { "const": "functional" } }, "required": ["category"] } } },
+      "then": { "properties": { "spec": { "required": ["steps"], "properties": { "input": false, "agent": false, "protocol": false } } } }
+    },
+    {
+      "if": { "properties": { "metadata": { "properties": { "category": { "const": "protocol" } }, "required": ["category"] } } },
+      "then": {
+        "properties": {
+          "spec": {
+            "required": ["protocol"],
+            "properties": { "input": false, "agent": false, "steps": false, "setup": false, "teardown": false, "toolExecution": false }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "contentHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "platformBlock": {
+      "type": "object",
+      "description": "Written by the platform only (SCENARIO-FORMAT §13); excluded from the content hash and never trusted: on push it only names the base version the file was edited from, and every claim is checked against the platform's records.",
+      "required": ["scenarioId", "version", "state", "contentHash"],
+      "properties": {
+        "scenarioId": { "$ref": "#/$defs/uuid" },
+        "version": { "type": "integer", "minimum": 1 },
+        "state": { "enum": ["draft", "in-review", "approved", "rejected", "superseded"] },
+        "basedOnVersion": { "type": "integer", "minimum": 1 },
+        "contentHash": { "$ref": "#/$defs/contentHash" },
+        "origin": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["generated", "manual", "imported", "cloned"] },
+            "generationRequestId": { "$ref": "#/$defs/uuid" },
+            "generator": {
+              "type": "object",
+              "required": ["template"],
+              "properties": {
+                "provider": { "type": "string", "maxLength": 100 },
+                "model": { "type": "string", "maxLength": 300 },
+                "template": { "type": "string", "maxLength": 100 }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "approval": {
+          "type": "object",
+          "required": ["approvedBy", "approvedAt", "approvedContentHash"],
+          "properties": {
+            "approvedBy": {
+              "type": "object",
+              "required": ["userId"],
+              "properties": { "userId": { "$ref": "#/$defs/uuid" }, "displayName": { "type": "string", "maxLength": 300 } },
+              "additionalProperties": false
+            },
+            "approvedAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$" },
+            "approvedContentHash": { "$ref": "#/$defs/contentHash" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "toolName": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "duration": { "type": "string", "pattern": "^[1-9][0-9]*(ms|s|m)$" },
+    "metadata": {
+      "type": "object",
+      "required": ["key", "title", "category", "type"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "category": { "enum": ["protocol", "functional", "agentic"] },
+        "type": { "enum": ["tool-selection", "argument-validation", "functional", "negative", "boundary", "multi-step", "error-handling"] },
+        "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" }, "uniqueItems": true },
+        "priority": { "enum": ["low", "medium", "high", "critical"] },
+        "requirements": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+        "notes": { "type": "string", "maxLength": 4000 }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+    "spec": {
+      "type": "object",
+      "required": ["server"],
+      "properties": {
+        "server": { "$ref": "#/$defs/key" },
+        "environment": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+        "input": { "$ref": "#/$defs/input" },
+        "agent": { "$ref": "#/$defs/agent" },
+        "toolExecution": { "$ref": "#/$defs/toolExecution" },
+        "setup": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+        "teardown": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "acceptanceCriteria": { "type": "array", "items": { "$ref": "#/$defs/acceptanceCriterion" } },
+        "assertions": { "type": "array", "items": { "$ref": "#/$defs/assertion" } },
+        "evaluation": { "$ref": "#/$defs/evaluation" }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "oneOf": [
+        { "required": ["prompt"], "not": { "required": ["messages"] } },
+        { "required": ["messages"], "not": { "required": ["prompt"] } }
+      ],
+      "properties": {
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["role", "content"],
+            "properties": { "role": { "enum": ["user", "assistant"] }, "content": { "type": "string", "minLength": 1 } },
+            "additionalProperties": false
+          }
+        },
+        "language": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" }
+      },
+      "additionalProperties": false
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "profile": { "$ref": "#/$defs/key" },
+        "toolExposure": { "enum": ["all", "listed"] },
+        "tools": { "type": "array", "items": { "$ref": "#/$defs/toolName" }, "uniqueItems": true },
+        "toolChoice": {
+          "oneOf": [
+            { "enum": ["auto", "none", "required"] },
+            { "type": "object", "required": ["tool"], "properties": { "tool": { "$ref": "#/$defs/toolName" } }, "additionalProperties": false }
+          ]
+        },
+        "limits": { "$ref": "#/$defs/limits" }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "maxTurns": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "maxToolCalls": { "type": "integer", "minimum": 0, "maximum": 200 }
+      },
+      "additionalProperties": false
+    },
+    "toolExecution": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["live", "stub", "replay"] },
+        "onUnmatched": { "enum": ["error", "live"] },
+        "stubs": { "type": "array", "items": { "$ref": "#/$defs/stub" } },
+        "replayFrom": {
+          "type": "string", "minLength": 1,
+          "description": "Path (relative to the scenario file) of a run report whose recorded tool results are replayed."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "mode": { "const": "replay" } }, "required": ["mode"] }, "then": { "required": ["replayFrom"] } }
+      ]
+    },
+    "stub": {
+      "type": "object",
+      "required": ["tool", "result"],
+      "properties": {
+        "tool": { "$ref": "#/$defs/toolName" },
+        "when": {
+          "type": "object",
+          "properties": { "arguments": { "type": "object", "additionalProperties": { "$ref": "#/$defs/matcher" } } },
+          "additionalProperties": false
+        },
+        "result": { "$ref": "#/$defs/toolResult" }
+      },
+      "additionalProperties": false
+    },
+    "toolResult": {
+      "type": "object",
+      "properties": {
+        "isError": { "type": "boolean" },
+        "content": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "text"],
+            "properties": { "type": { "const": "text" }, "text": { "type": "string" } },
+            "additionalProperties": false
+          }
+        },
+        "structuredContent": true
+      },
+      "additionalProperties": false
+    },
+    "matcher": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "equals": true,
+        "in": { "type": "array", "minItems": 1 },
+        "matches": { "type": "string", "minLength": 1 },
+        "exists": { "type": "boolean" },
+        "subset": { "type": "object" },
+        "ignoreCase": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "call"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "call": { "$ref": "#/$defs/toolName" },
+        "arguments": { "type": "object" },
+        "assertions": { "type": "array", "items": { "$ref": "#/$defs/assertion" } },
+        "continueOnError": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "protocol": {
+      "type": "object",
+      "anyOf": [ { "required": ["rules"] }, { "required": ["probes"] } ],
+      "properties": {
+        "rules": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(PROTO|TOOL-LINT)-[A-Z0-9-]+$" }, "uniqueItems": true },
+        "probes": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/probe" } }
+      },
+      "additionalProperties": false
+    },
+    "probe": {
+      "type": "object",
+      "required": ["id", "request", "expect"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "description": { "type": "string", "maxLength": 2000 },
+        "severity": { "enum": ["blocking", "advisory"] },
+        "request": {
+          "type": "object",
+          "required": ["method"],
+          "properties": { "method": { "type": "string", "minLength": 1, "maxLength": 200 }, "params": { "type": "object" } },
+          "additionalProperties": false
+        },
+        "expect": {
+          "oneOf": [
+            { "$ref": "#/$defs/probeExpectation" },
+            { "type": "object", "required": ["anyOf"], "properties": { "anyOf": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/probeExpectation" } } }, "additionalProperties": false }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "probeExpectation": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": { "code": { "type": "integer" }, "messageMatches": { "type": "string", "minLength": 1 } },
+          "additionalProperties": false
+        },
+        "result": { "type": "object", "description": "Fragment the result must contain (objects match by subset, other values exactly)." },
+        "httpStatus": { "type": "integer", "minimum": 100, "maximum": 599 }
+      },
+      "additionalProperties": false
+    },
+    "acceptanceCriterion": {
+      "type": "object",
+      "required": ["id", "text"],
+      "oneOf": [
+        { "required": ["verifiedBy"], "not": { "required": ["verification"] } },
+        { "required": ["verification"], "not": { "required": ["verifiedBy"] } }
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "verifiedBy": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "verification": { "const": "manual" }
+      },
+      "additionalProperties": false
+    },
+    "occurrence": {
+      "oneOf": [ { "enum": ["any", "first", "last", "all"] }, { "type": "integer", "minimum": 1 } ]
+    },
+    "compareOptions": {
+      "type": "object",
+      "properties": {
+        "ignoreCase": { "type": "boolean" },
+        "culture": { "type": "string", "pattern": "^(invariant|[a-z]{2}-[A-Z]{2})$", "description": "Whose upper and lower case ignoreCase uses. tr-TR: İ/i and I/ı." },
+        "foldTurkish": { "type": "boolean", "description": "Compare as if ç ğ ı İ ö ş ü had no marks, so that \"kadin\" equals \"kadın\". Casing is then the invariant culture's." },
+        "trim": { "type": "boolean" },
+        "numericTolerance": { "type": "number", "minimum": 0 },
+        "subset": { "type": "boolean" },
+        "unorderedArrays": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "patternOptions": {
+      "type": "object",
+      "description": "How a pattern treats letters. Also applies to (?i) inside the pattern.",
+      "properties": {
+        "ignoreCase": { "type": "boolean" },
+        "culture": { "type": "string", "pattern": "^(invariant|[a-z]{2}-[A-Z]{2})$", "description": "Default invariant, for which İ and i are different letters. tr-TR: İ/i and I/ı." },
+        "foldTurkish": { "type": "boolean", "description": "Match as if ç ğ ı İ ö ş ü had no marks, in the text and in the pattern." }
+      },
+      "additionalProperties": false
+    },
+    "assertion": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": {
+          "enum": [
+            "tool-called", "tool-not-called", "tool-selected", "tool-set", "no-tool-called",
+            "argument-exists", "argument-equals", "arguments-schema-valid",
+            "execution-succeeded", "execution-failed", "result-contains", "result-schema",
+            "sequence", "final-response-contains", "protocol-rule",
+            "argument-contains", "argument-matches", "result-equals", "result-matches", "max-tool-calls", "max-turns",
+            "final-response-matches", "final-response-present", "latency-under", "judge"
+          ]
+        },
+        "severity": { "enum": ["blocking", "advisory"] },
+        "description": { "type": "string", "maxLength": 2000 },
+        "confirmed": { "type": "boolean" }
+      },
+      "unevaluatedProperties": false,
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "tool-called" } } },
+          "then": { "required": ["tool"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "times": { "type": "object", "minProperties": 1, "properties": { "min": { "type": "integer", "minimum": 0 }, "max": { "type": "integer", "minimum": 0 } }, "additionalProperties": false } } } },
+        { "if": { "properties": { "type": { "const": "tool-not-called" } } },
+          "then": { "required": ["tool"], "properties": { "tool": { "$ref": "#/$defs/toolName" } } } },
+        { "if": { "properties": { "type": { "const": "tool-selected" } } },
+          "then": { "required": ["tool"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "position": { "type": "integer", "minimum": 1 } } } },
+        { "if": { "properties": { "type": { "const": "tool-set" } } },
+          "then": {
+            "anyOf": [ { "required": ["required"] }, { "required": ["forbidden"] } ],
+            "properties": {
+              "required": { "type": "array", "items": { "$ref": "#/$defs/toolName" }, "uniqueItems": true },
+              "allowed": { "type": "array", "items": { "$ref": "#/$defs/toolName" }, "uniqueItems": true },
+              "forbidden": { "type": "array", "items": { "$ref": "#/$defs/toolName" }, "uniqueItems": true },
+              "exclusive": { "type": "boolean" }
+            }
+          } },
+        { "if": { "properties": { "type": { "const": "argument-exists" } } },
+          "then": { "required": ["path"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "path": { "type": "string", "pattern": "^\\$" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "argument-equals" } } },
+          "then": { "required": ["path", "expected"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "path": { "type": "string", "pattern": "^\\$" }, "expected": true, "options": { "$ref": "#/$defs/compareOptions" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "arguments-schema-valid" } } },
+          "then": { "properties": { "tool": { "$ref": "#/$defs/toolName" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "execution-succeeded" } } },
+          "then": { "properties": { "tool": { "$ref": "#/$defs/toolName" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "execution-failed" } } },
+          "then": {
+            "properties": {
+              "tool": { "$ref": "#/$defs/toolName" },
+              "occurrence": { "$ref": "#/$defs/occurrence" },
+              "expect": {
+                "type": "object",
+                "properties": { "isError": { "type": "boolean" }, "errorCode": { "type": "integer" }, "messageMatches": { "type": "string", "minLength": 1 } },
+                "additionalProperties": false
+              },
+              "options": { "$ref": "#/$defs/patternOptions" }
+            }
+          } },
+        { "if": { "properties": { "type": { "const": "result-contains" } } },
+          "then": { "required": ["expected"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "path": { "type": "string", "pattern": "^\\$" }, "expected": true, "options": { "$ref": "#/$defs/compareOptions" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "result-schema" } } },
+          "then": {
+            "oneOf": [ { "required": ["schema"] }, { "required": ["useOutputSchema"] } ],
+            "properties": { "tool": { "$ref": "#/$defs/toolName" }, "path": { "type": "string", "pattern": "^\\$" }, "schema": { "type": ["object", "boolean"] }, "useOutputSchema": { "const": true }, "occurrence": { "$ref": "#/$defs/occurrence" } }
+          } },
+        { "if": { "properties": { "type": { "const": "sequence" } } },
+          "then": {
+            "required": ["mode", "calls"],
+            "properties": {
+              "mode": { "enum": ["exact", "ordered", "unordered", "prefix"] },
+              "calls": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["tool"],
+                  "properties": {
+                    "tool": { "$ref": "#/$defs/toolName" },
+                    "as": { "$ref": "#/$defs/id" },
+                    "arguments": { "type": "object", "additionalProperties": { "$ref": "#/$defs/matcher" } }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          } },
+        { "if": { "properties": { "type": { "const": "final-response-contains" } } },
+          "then": { "required": ["expected"], "properties": { "expected": { "type": "string", "minLength": 1 }, "options": { "$ref": "#/$defs/compareOptions" } } } },
+        { "if": { "properties": { "type": { "const": "protocol-rule" } } },
+          "then": { "required": ["rule"], "properties": { "rule": { "type": "string", "pattern": "^(PROTO|TOOL-LINT)-[A-Z0-9-]+$" } } } },
+        { "if": { "properties": { "type": { "const": "argument-contains" } } },
+          "then": { "required": ["path", "expected"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "path": { "type": "string", "pattern": "^\\$" }, "expected": true, "options": { "$ref": "#/$defs/compareOptions" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "argument-matches" } } },
+          "then": { "required": ["path", "pattern"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "path": { "type": "string", "pattern": "^\\$" }, "pattern": { "type": "string", "minLength": 1 }, "options": { "$ref": "#/$defs/patternOptions" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "result-equals" } } },
+          "then": { "required": ["expected"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "path": { "type": "string", "pattern": "^\\$" }, "expected": true, "options": { "$ref": "#/$defs/compareOptions" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "result-matches" } } },
+          "then": { "required": ["pattern"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "path": { "type": "string", "pattern": "^\\$" }, "pattern": { "type": "string", "minLength": 1 }, "options": { "$ref": "#/$defs/patternOptions" }, "occurrence": { "$ref": "#/$defs/occurrence" } } } },
+        { "if": { "properties": { "type": { "const": "max-tool-calls" } } },
+          "then": { "required": ["max"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "max": { "type": "integer", "minimum": 0 } } } },
+        { "if": { "properties": { "type": { "const": "max-turns" } } },
+          "then": { "required": ["max"], "properties": { "max": { "type": "integer", "minimum": 1 } } } },
+        { "if": { "properties": { "type": { "const": "final-response-matches" } } },
+          "then": { "required": ["pattern"], "properties": { "pattern": { "type": "string", "minLength": 1 }, "options": { "$ref": "#/$defs/patternOptions" } } } },
+        { "if": { "properties": { "type": { "const": "final-response-present" } } },
+          "then": { "properties": {} } },
+        { "if": { "properties": { "type": { "const": "judge" } } },
+          "then": { "required": ["rubric"], "properties": {
+            "rubric": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}@[1-9][0-9]{0,5}$", "description": "key@version of a JudgeRubric" },
+            "criterion": { "type": "string", "minLength": 1, "description": "Acceptance criterion id whose text the judge evaluates" },
+            "samples": { "type": "integer", "minimum": 1, "maximum": 9 } } } },
+        { "if": { "properties": { "type": { "const": "latency-under" } } },
+          "then": { "required": ["maxMs"], "properties": { "tool": { "$ref": "#/$defs/toolName" }, "maxMs": { "type": "integer", "minimum": 1 }, "occurrence": { "$ref": "#/$defs/occurrence" } } } }
+      ]
+    },
+    "evaluation": {
+      "type": "object",
+      "properties": {
+        "trials": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "passPolicy": {
+          "oneOf": [
+            { "enum": ["all", "majority"] },
+            { "type": "object", "required": ["minPassRate"], "properties": { "minPassRate": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 } }, "additionalProperties": false }
+          ]
+        },
+        "maxErroredRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "timeouts": {
+          "type": "object",
+          "properties": { "item": { "$ref": "#/$defs/duration" }, "toolCall": { "$ref": "#/$defs/duration" }, "modelCall": { "$ref": "#/$defs/duration" } },
+          "additionalProperties": false
+        },
+        "catalogMismatch": { "enum": ["warn", "fail"] },
+        "models": {
+          "type": "object",
+          "properties": { "include": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/key" }, "uniqueItems": true } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

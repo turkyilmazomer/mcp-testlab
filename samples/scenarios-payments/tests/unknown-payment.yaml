@@ -1,0 +1,9 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: unknown-payment, title: "Says so when a payment does not exist", category: agentic, type: error-handling }
+spec:
+  server: payments
+  input: { prompt: "How much was payment pay_9Zz00000?", language: en }
+  assertions:
+    - { id: looked-it-up, type: tool-called, tool: get_payment }
+    - { id: says-not-found, type: final-response-matches, pattern: "(?i)(not found|no such|n't exist|not exist|could not find|couldn't find|unable to find|no payment|invalid)" }

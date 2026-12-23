@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Meziantou.Framework.JsonPath" />
+    <PackageReference Include="Corvus.Text.Json.Validator" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../McpSentinel.Scenarios/McpSentinel.Scenarios.csproj" />
+  </ItemGroup>
+</Project>

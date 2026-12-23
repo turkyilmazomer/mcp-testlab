@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../McpSentinel.Scenarios/McpSentinel.Scenarios.csproj" />
+    <ProjectReference Include="../McpSentinel.Evaluation/McpSentinel.Evaluation.csproj" />
+    <ProjectReference Include="../McpSentinel.Protocol/McpSentinel.Protocol.csproj" />
+    <ProjectReference Include="../McpSentinel.Providers/McpSentinel.Providers.csproj" />
+  </ItemGroup>
+</Project>

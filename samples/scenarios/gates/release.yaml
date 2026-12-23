@@ -1,0 +1,12 @@
+apiVersion: sentinel/v1
+kind: QualityGatePolicy
+metadata: { key: release, title: Sample release gate, version: 1 }
+spec:
+  rules:
+    - { id: selection, metric: toolSelectionAccuracy, op: ">=", value: 0.95, scope: each-target }
+    - { id: execution, metric: executionSuccessRate, op: ">=", value: 0.99 }
+    - { id: conformance, metric: protocolErrors, op: "==", value: 0 }
+    - { id: no-new-failures, metric: newFailures, op: "==", value: 0 }
+    - { id: catalog, metric: breakingCatalogChanges, op: "==", value: 0 }
+    - { id: reliability, metric: erroredRate, op: "<=", value: 0 }
+    - { id: latency, metric: toolLatencyP95Ms, op: "<=", value: 3000 }

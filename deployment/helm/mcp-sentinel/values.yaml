@@ -1,0 +1,105 @@
+# MCP TestLab Helm values (DEPLOYMENT §2, §4). SQL Server, RabbitMQ and the identity provider (when there is one) are
+# enterprise services outside the chart. No secret value belongs in this file: every secret is read from a Kubernetes Secret created beforehand
+# (by the platform team, an external-secrets operator or a sealed-secrets controller) and named here.
+
+image:
+  registry: registry.internal.example/mcp-sentinel   # the internal registry (air-gapped, DEPLOYMENT §9)
+  tag: ""                                            # defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+api:
+  replicas: 2                       # stateless; >= 2 for availability
+  publicUrl: ""                     # https://sentinel.internal.example (used in NOTES only)
+  existingSecret: mcp-sentinel-api  # keys: connection-string, rabbitmq-uri, tls.pfx, tls-password, keyring.pfx, keyring-password;
+                                    # oidc-client-secret with an identity provider; local-admin-password with localAccounts.bootstrapAdminUserName
+  authentication:                   # the identity provider (OIDC). Leave authority empty to run without one: then enable localAccounts
+    authority: ""                   # the IdP issuer, e.g. https://idp.internal.example/realms/sentinel
+    clientId: sentinel-dashboard
+    audience: sentinel-api
+    groupsClaim: groups
+  localAccounts:                    # built-in user names and passwords (SECURITY §3.1), with or without an identity provider
+    enabled: false
+    bootstrapAdminUserName: ""      # e.g. admin: while no Platform Admin exists, signing in as this user with the password in
+                                    # existingSecret key local-admin-password creates the first administrator (who must change it)
+    maxFailedAttempts: 5            # wrong passwords in a row before the account locks (3–20)
+    lockoutMinutes: 15
+    minPasswordLength: 12
+  previousKeyringCertificates: []  # after a key ring rotation: [{pfxKey, passwordKey}] in existingSecret, to read keys protected by the old certificate
+  bootstrapAdminSubject: ""         # IdP subject that becomes Platform Admin while none exists
+  workerClients:                    # IdP clients that workers sign in with, and the pools each may serve (identity provider only)
+    - clientId: sentinel-worker
+      pools: [general]
+  reverseProxy:
+    trustedProxies: []              # addresses or CIDRs of the ingress controller when it terminates TLS (DEPLOYMENT §8)
+    forwardLimit: 1
+  retention:                        # DATABASE-DESIGN §9; proposals until OQ-09 is decided
+    enabled: true
+    rawArtifactDays: 30
+    traceDetailDays: 90
+  otlpEndpoint: ""                  # OTLP collector, e.g. http://otel-collector.monitoring:4317
+  caBundleConfigMap: ""             # ConfigMap with ca.crt when the IdP or broker use an internal CA
+  extraEnv: []                      # further Sentinel__* settings as {name, value}
+  resources:
+    requests: { cpu: "500m", memory: 1Gi }
+    limits: { cpu: "2", memory: 4Gi }
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""                          # sentinel.internal.example
+  tlsSecret: ""                     # certificate for the host, when the controller terminates TLS
+  annotations: {}                   # controller-specific; the backend speaks HTTPS on 8443 (e.g. backend-protocol HTTPS)
+
+migration:
+  enabled: true                     # a pre-install/pre-upgrade Job applies the EF migrations (DEPLOYMENT §6 step 2)
+  existingSecret: mcp-sentinel-migrator   # key: connection-string (a login in sentinel_migrator, never the Api's)
+  backoffLimit: 1
+  activeDeadlineSeconds: 900
+
+workers:
+  existingSecret: mcp-sentinel-worker     # keys: rabbitmq-uri, and client-secret or worker-key (a pool may name its own Secret)
+  apiUrl: ""                        # defaults to the in-cluster Api service
+  credentials: auto                 # how workers sign in: clientCredentials (an IdP client), workerKey (a key issued in the dashboard,
+                                    # Administration → Workers), or auto: clientCredentials with an identity provider, else workerKey.
+                                    # A pool may set its own.
+  authority: ""                     # defaults to api.authentication.authority (clientCredentials only)
+  clientId: sentinel-worker
+  maxResponseBytes: 33554432        # 32 MiB cap on any MCP or model response (SECURITY §8.3)
+  terminationGracePeriodSeconds: 120
+  resources:                        # for a pool that sets none
+    requests: { cpu: "250m", memory: 512Mi }
+    limits: { cpu: "2", memory: 2Gi }  # drain the worker in the admin UI before scaling down: on SIGTERM running items stop and are re-queued after the lease
+  pools:
+    - name: general
+      replicas: 2
+      maxConcurrency: 8
+      platformNetworks: []          # the cluster's pod and service CIDRs and the data zone: never a target (SECURITY §8.2)
+      egressTargets: []             # CIDRs (with optional ports) of MCP servers and model endpoints this pool may reach
+      resources:
+        requests: { cpu: "250m", memory: 512Mi }
+        limits: { cpu: "2", memory: 2Gi }
+      nodeSelector: {}
+      tolerations: []
+
+networkPolicy:
+  enabled: true
+  dnsPort: 53
+  apiIngressFrom: []                # NetworkPolicy peers allowed to reach the Api (empty: any)
+  platformEgress: []                # peers (with ports) for SQL Server, RabbitMQ, the IdP and OTLP; empty: the Api's egress is not restricted
+  brokerEgress: []                  # peers (with ports) for RabbitMQ (and the IdP with clientCredentials), required for workers when the policy is enabled
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1654                   # "app" in the .NET chiseled images
+  runAsGroup: 1654
+  fsGroup: 1654
+  seccompProfile: { type: RuntimeDefault }
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }

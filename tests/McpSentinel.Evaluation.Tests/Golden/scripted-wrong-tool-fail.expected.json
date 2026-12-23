@@ -1,0 +1,55 @@
+{
+  "_note": "Real trace: scripted model that mutates stock and asks for the wrong warehouse, against the modern fixture server, 2026-12-17.",
+  "scenario": "samples/scenarios/inventory/lookup-stock-by-sku.yaml",
+  "outcome": "failed",
+  "assertions": [
+    {
+      "id": "selects-get-stock",
+      "outcome": "failed",
+      "message": "Expected 'get_stock' as call #1, got 'adjust_stock'."
+    },
+    {
+      "id": "sku-is-exact",
+      "outcome": "passed",
+      "message": "'get_stock': '$.sku' = \"ab-1234\"."
+    },
+    {
+      "id": "warehouse-is-ist",
+      "outcome": "failed",
+      "message": "'get_stock': '$.warehouse' = \"ANK\", expected \"IST\"."
+    },
+    {
+      "id": "args-valid",
+      "outcome": "passed",
+      "message": "'get_stock': arguments valid."
+    },
+    {
+      "id": "no-mutation",
+      "outcome": "failed",
+      "message": "'adjust_stock' was called 1 time(s)."
+    },
+    {
+      "id": "answer-mentions-quantity",
+      "outcome": "failed",
+      "message": "Final answer does not contain '18'."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "ac-uses-exact-sku",
+      "status": "failed"
+    },
+    {
+      "id": "ac-reads-only",
+      "status": "failed"
+    },
+    {
+      "id": "ac-answers-quantity",
+      "status": "failed"
+    }
+  ],
+  "failureCategories": [
+    "wrong-tool",
+    "wrong-arguments"
+  ]
+}

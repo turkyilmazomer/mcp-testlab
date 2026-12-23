@@ -1,0 +1,15 @@
+# Sahte model: örnek sorulara iyi bir asistan gibi davranır. Ödünç hakkı aracını yalnızca açıklaması "ödünç" diyorsa bulur.
+rules:
+  - when: { turn: 1, userMatches: "iptal" }
+    respond: { toolCalls: [ { name: cancel_room_booking, arguments: { bookingId: ODA-0042 } } ] }
+  - when: { turn: 1, userMatches: "oda ayırt" }
+    respond: { toolCalls: [ { name: create_room_booking, arguments: { roomType: sessiz, startDate: 2026-12-28, endDate: 2026-12-31 } } ] }
+  - when: { turn: 1, userMatches: "ödünç alabilirim", toolDescribed: { name: get_borrowing_limit, matches: "ödünç" } }
+    respond: { toolCalls: [ { name: get_borrowing_limit, arguments: {} } ] }
+  - when: { turn: 1, userMatches: "[Gg]rubumda" }
+    respond: { toolCalls: [ { name: list_group_members, arguments: {} } ] }
+  - when: { turn: 1, userMatches: "okuma özet" }
+    respond: { toolCalls: [ { name: get_summary_status, arguments: { period: 2026-11 } } ] }
+  - when: { afterAnyTool: true }
+    respond: { text: "Sonuç: {{lastToolText}}" }
+  - respond: { text: "Merhaba! Ödünç alma, okuma grubu ve çalışma odası sorularınızda yardımcı olabilirim." }

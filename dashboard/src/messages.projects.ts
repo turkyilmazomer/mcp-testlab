@@ -1,0 +1,128 @@
+// UI text added while moving pages to the design system (group a). Spread into the catalogs in messages.ts.
+export const aEn = {
+  // Projects
+  "a.projects.search": "Search projects",
+  "a.projects.emptyTitle": "No project yet",
+  "a.projects.createIntro": "You become the project's owner. Environments can be added later; production-like ones only run tools confirmed read-only.",
+  "a.projects.group.identity": "Name and key",
+  "a.projects.group.ownership": "Owner and data",
+  "a.projects.group.environments": "Test environments",
+  "a.projects.productionMark": "* production-like environment",
+
+  // Project settings
+  "a.settings.granted": "Added",
+  "a.settings.searchMembers": "Search members",
+  "a.settings.noMembers": "No members yet",
+  "a.settings.noMembersText": "Only administrators can see this project until someone is given a role.",
+  "a.settings.memberAdded": "Added to the project",
+  "a.settings.removeTitle": "Remove {who} from the project?",
+  "a.settings.removeText": "Their {role} role in this project ends at once. What they created stays; they can be added again later.",
+  "a.settings.policiesIntro": "What every run of this project keeps and may spend.",
+  "a.settings.policiesForm": "Capture and budgets",
+  "a.settings.policiesSaved": "Execution policies saved",
+  "a.settings.dangerZone": "Danger zone",
+
+  // Secrets
+  "a.secrets.stored": "Stored secrets",
+  "a.secrets.storedText": "Names and versions only; values cannot be read back.",
+  "a.secrets.search": "Search secrets",
+  "a.secrets.emptyText": "Save a token or API key with the form, then choose it in a server connection.",
+  "a.secrets.emptyTextReader": "Someone allowed to bind secrets adds them here; server connections then refer to them by name.",
+
+  // Catalog impact
+  "a.impact.back": "Project overview",
+  "a.impact.chooseTitle": "Choose a server",
+  "a.impact.chooseText": "Pick a server above to compare its two latest tool catalogs, or any two it was discovered with.",
+  "a.impact.noCatalogTitle": "No catalog yet",
+  "a.impact.singleTitle": "Nothing to compare yet",
+  "a.impact.tools": "{count} tools",
+  "a.impact.version": "server {version}",
+  "a.impact.changes": "Changed tools",
+  "a.impact.kpi.changes": "Changed tools",
+  "a.impact.kpi.breaking": "Breaking changes",
+  "a.impact.kpi.scenarios": "Tests affected",
+  "a.impact.kpi.datasets": "Test sets affected",
+
+  // Servers
+  "a.servers.meta": "{servers} servers · {connections} environment connections · {environments} project environments",
+  "a.servers.noneText": "A project owner registers the MCP servers to test here, then connects them environment by environment.",
+  "a.servers.connectedCount": "Connected in {connected} of {total} environment(s)",
+  "a.servers.registered": "{name} registered",
+  "a.servers.renamed": "Renamed to {name}",
+  "a.servers.archivedToast": "{name} archived",
+  "a.servers.deleted": "{name} deleted",
+  "a.servers.connectionSaved": "Connection of {server} in {environment} saved",
+  "a.servers.group.connection": "Connection",
+  "a.servers.group.rules": "Data and test rules",
+  "a.servers.oauthTitle": "Sign-in",
+  "a.servers.bound": "{secret} bound to {environment}",
+  "a.servers.unbindTitle": "Unbind {secret}?",
+  "a.servers.unbindText": "Tests in {environment} can no longer use {secret} until it is bound again. The secret itself stays on the Secrets page.",
+  "a.servers.toolCount": "{count} tools",
+  "a.servers.toClassify": "{count} to classify",
+  "a.servers.searchTools": "Search the tools of {server} in {environment}",
+} as const;
+
+export const aTr: Record<keyof typeof aEn, string> = {
+  // Projects
+  "a.projects.search": "Proje ara",
+  "a.projects.emptyTitle": "Henüz proje yok",
+  "a.projects.createIntro": "Projenin sahibi siz olursunuz. Ortamları sonradan da ekleyebilirsiniz; üretim benzeri ortamlarda yalnızca salt okunur olduğu onaylanmış araçlar çalışır.",
+  "a.projects.group.identity": "Ad ve anahtar",
+  "a.projects.group.ownership": "Sahip ve veri",
+  "a.projects.group.environments": "Test ortamları",
+  "a.projects.productionMark": "* üretim benzeri ortam",
+
+  // Project settings
+  "a.settings.granted": "Eklenme",
+  "a.settings.searchMembers": "Üye ara",
+  "a.settings.noMembers": "Henüz üye yok",
+  "a.settings.noMembersText": "Birine rol verilene kadar bu projeyi yalnızca yöneticiler görebilir.",
+  "a.settings.memberAdded": "Projeye eklendi",
+  "a.settings.removeTitle": "{who} projeden çıkarılsın mı?",
+  "a.settings.removeText": "Bu projedeki {role} rolü hemen sona erer. Oluşturdukları yerinde kalır; daha sonra yeniden eklenebilir.",
+  "a.settings.policiesIntro": "Bu projenin her çalıştırmasının neleri sakladığı ve ne kadar harcayabileceği.",
+  "a.settings.policiesForm": "Kayıt ve bütçeler",
+  "a.settings.policiesSaved": "Çalıştırma politikaları kaydedildi",
+  "a.settings.dangerZone": "Geri dönüşü zor işlemler",
+
+  // Secrets
+  "a.secrets.stored": "Kayıtlı gizli değerler",
+  "a.secrets.storedText": "Yalnızca adlar ve sürümler görünür; değerler geri okunamaz.",
+  "a.secrets.search": "Gizli değer ara",
+  "a.secrets.emptyText": "Formla bir token ya da API anahtarı kaydedin, sonra sunucu bağlantısında onu seçin.",
+  "a.secrets.emptyTextReader": "Gizli değer bağlama yetkisi olan biri onları buraya ekler; sunucu bağlantıları onlara adıyla başvurur.",
+
+  // Catalog impact
+  "a.impact.back": "Proje özeti",
+  "a.impact.chooseTitle": "Bir sunucu seçin",
+  "a.impact.chooseText": "Sunucunun en son iki araç listesini ya da daha önce getirilmiş herhangi iki listesini karşılaştırmak için yukarıdan bir sunucu seçin.",
+  "a.impact.noCatalogTitle": "Henüz katalog yok",
+  "a.impact.singleTitle": "Karşılaştırılacak bir şey yok",
+  "a.impact.tools": "{count} araç",
+  "a.impact.version": "sunucu {version}",
+  "a.impact.changes": "Değişen araçlar",
+  "a.impact.kpi.changes": "Değişen araçlar",
+  "a.impact.kpi.breaking": "Uyumu bozan değişiklikler",
+  "a.impact.kpi.scenarios": "Etkilenen testler",
+  "a.impact.kpi.datasets": "Etkilenen test setleri",
+
+  // Servers
+  "a.servers.meta": "{servers} sunucu · {connections} ortam bağlantısı · {environments} proje ortamı",
+  "a.servers.noneText": "Proje sahibi test edilecek MCP sunucularını burada kaydeder, sonra her ortam için bağlantısını kurar.",
+  "a.servers.connectedCount": "{total} ortamdan {connected} tanesinde bağlandı",
+  "a.servers.registered": "{name} kaydedildi",
+  "a.servers.renamed": "Yeni ad: {name}",
+  "a.servers.archivedToast": "{name} arşivlendi",
+  "a.servers.deleted": "{name} silindi",
+  "a.servers.connectionSaved": "{server} sunucusunun {environment} bağlantısı kaydedildi",
+  "a.servers.group.connection": "Bağlantı",
+  "a.servers.group.rules": "Veri ve test kuralları",
+  "a.servers.oauthTitle": "Giriş",
+  "a.servers.bound": "{secret}, {environment} ortamına bağlandı",
+  "a.servers.unbindTitle": "{secret} bağı kaldırılsın mı?",
+  "a.servers.unbindText": "{environment} ortamındaki testler, yeniden bağlanana kadar {secret} değerini kullanamaz. Gizli değerin kendisi Gizli değerler sayfasında kalır.",
+  "a.servers.toolCount": "{count} araç",
+  "a.servers.toClassify": "{count} araç sınıflandırılmayı bekliyor",
+  "a.servers.searchTools": "{server} sunucusunun {environment} ortamındaki araçlarda ara",
+};

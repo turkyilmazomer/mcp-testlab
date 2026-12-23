@@ -1,0 +1,45 @@
+# Sample project for the fixture inventory server (samples/fixture-mcp-server-dotnet).
+# Build first:  dotnet build McpSentinel.slnx   — paths below assume the Debug build.
+apiVersion: sentinel/v1
+kind: Project
+metadata:
+  project: inventory-sample
+servers:
+  - key: inventory
+    environments:
+      modern-stdio:
+        transport: stdio
+        command: dotnet
+        args: [../fixture-mcp-server-dotnet/McpSentinel.Fixtures.McpServer/bin/Debug/net10.0/McpSentinel.Fixtures.McpServer.dll, --stdio]
+      legacy-stdio:
+        transport: stdio
+        command: dotnet
+        args: [../fixture-mcp-server-dotnet/McpSentinel.Fixtures.McpServer.Legacy/bin/Debug/net10.0/McpSentinel.Fixtures.McpServer.Legacy.dll, --stdio]
+models:
+  - key: scripted-inventory
+    provider: scripted
+    model: scripted-inventory
+    script: models/inventory.script.yaml
+  - key: scripted-judge
+    provider: scripted
+    model: scripted-judge
+    script: models/judge.script.yaml
+  - key: local-qwen
+    provider: openai-compatible
+    endpoint: http://127.0.0.1:11434/v1
+    model: qwen3:8b
+    parameters: { temperature: 0, seed: 42, reasoning: "off" }
+agentProfiles:
+  - key: default
+    systemPrompt: >-
+      You are an inventory assistant. Use the provided tools to look up facts; never guess quantities.
+      Answer briefly and include the numbers you found.
+    limits: { maxTurns: 6, maxToolCalls: 6 }
+judge:                                   # LLM-as-judge (advisory): use local-qwen for a real judge
+  model: scripted-judge
+  rubrics: [rubrics]
+  samples: 3
+defaults:
+  environment: modern-stdio
+  models: [scripted-inventory]
+  agentProfile: default

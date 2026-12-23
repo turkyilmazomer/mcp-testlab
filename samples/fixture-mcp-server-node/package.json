@@ -1,0 +1,14 @@
+{
+  "name": "mcp-sentinel-fixture-node",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Second fixture MCP server on the official TypeScript SDK (v2, MCP 2026-07-28 + 2025 fallback). Test fixture only.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs --stdio" },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "4.6.7"
+  }
+}

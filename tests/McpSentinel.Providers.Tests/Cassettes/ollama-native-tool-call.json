@@ -1,0 +1,30 @@
+{
+  "model": "qwen3:8b",
+  "created_at": "2026-12-17T10:59:26.916384Z",
+  "message": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_rwqxge6o",
+        "function": {
+          "index": 0,
+          "name": "get_stock",
+          "arguments": {
+            "sku": "AB-1234",
+            "warehouse": "IST"
+          }
+        }
+      }
+    ]
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 7633990833,
+  "load_duration": 5435012208,
+  "prompt_eval_count": 177,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 880271000,
+  "eval_count": 31,
+  "eval_duration": 1294569000
+}

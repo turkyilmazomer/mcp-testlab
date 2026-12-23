@@ -1,0 +1,2083 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.mcp-sentinel.invalid/reports/run-report.v1.schema.json",
+  "title": "MCP TestLab run report (sentinel-run-report/v1)",
+  "type": [
+    "object",
+    "null"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "runId": {
+      "type": "string"
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration": {
+      "$comment": "Represents a System.TimeSpan value.",
+      "type": "string",
+      "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+    },
+    "engineVersion": {
+      "type": "string"
+    },
+    "project": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "environment": {
+      "type": "string"
+    },
+    "serverVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "protocol",
+              "functional",
+              "agentic"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "contentHash": {
+            "type": "string"
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "server": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "environment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "targetConfigHash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "trials": {
+                "type": "integer"
+              },
+              "passed": {
+                "type": "integer"
+              },
+              "failed": {
+                "type": "integer"
+              },
+              "errored": {
+                "type": "integer"
+              },
+              "skipped": {
+                "type": "integer"
+              },
+              "passRate": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "wilsonLow": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "wilsonHigh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "flaky": {
+                "type": "boolean"
+              },
+              "verdict": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "errored",
+                  "skipped",
+                  "cancelled"
+                ]
+              },
+              "policy": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "trials",
+              "passed",
+              "failed",
+              "errored",
+              "skipped",
+              "flaky",
+              "verdict",
+              "policy"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "trace": {
+                  "type": "object",
+                  "properties": {
+                    "scenarioKey": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "enum": [
+                        "protocol",
+                        "functional",
+                        "agentic"
+                      ]
+                    },
+                    "target": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "trial": {
+                      "type": "integer"
+                    },
+                    "server": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "era": {
+                          "type": "string"
+                        },
+                        "protocolVersion": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "version": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "transport": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "era",
+                        "transport"
+                      ]
+                    },
+                    "discovery": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "tools": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "description": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "inputSchema": true,
+                              "outputSchema": true,
+                              "annotations": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ]
+                              },
+                              "raw": {
+                                "type": "object"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "raw"
+                            ]
+                          }
+                        },
+                        "pages": {
+                          "type": "integer"
+                        },
+                        "paginationAborted": {
+                          "type": "boolean"
+                        },
+                        "paginationAbortReason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "catalogHash": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "latency": {
+                          "$comment": "Represents a System.TimeSpan value.",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+                        }
+                      }
+                    },
+                    "toolCalls": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "sequence": {
+                            "type": "integer"
+                          },
+                          "toolName": {
+                            "type": "string"
+                          },
+                          "origin": {
+                            "enum": [
+                              "model",
+                              "setup",
+                              "step",
+                              "teardown",
+                              "probe"
+                            ]
+                          },
+                          "stepId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "arguments": {
+                            "type": "object"
+                          },
+                          "decision": {
+                            "enum": [
+                              "live",
+                              "stubbed",
+                              "replayed",
+                              "blocked"
+                            ]
+                          },
+                          "outcome": {
+                            "type": "object",
+                            "properties": {
+                              "isError": {
+                                "type": "boolean"
+                              },
+                              "text": {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "structuredContent": true,
+                              "protocolErrorCode": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "protocolErrorMessage": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "timedOut": {
+                                "type": "boolean"
+                              },
+                              "latency": {
+                                "$comment": "Represents a System.TimeSpan value.",
+                                "type": "string",
+                                "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+                              },
+                              "succeeded": {
+                                "type": "boolean"
+                              },
+                              "joinedText": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "sequence",
+                          "toolName",
+                          "origin",
+                          "outcome"
+                        ]
+                      }
+                    },
+                    "modelCalls": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "sequence": {
+                            "type": "integer"
+                          },
+                          "providerModelId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stopReason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "inputTokens": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "outputTokens": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "latency": {
+                            "$comment": "Represents a System.TimeSpan value.",
+                            "type": "string",
+                            "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+                          },
+                          "toolCallsRequested": {
+                            "type": "integer"
+                          },
+                          "text": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "adapterNotes": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "sequence"
+                        ]
+                      }
+                    },
+                    "probes": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "request": {
+                            "type": "object"
+                          },
+                          "response": {
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "httpStatus": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "timedOut": {
+                            "type": "boolean"
+                          },
+                          "transportError": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "credentialsRefused": {
+                            "type": "boolean"
+                          },
+                          "contentType": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "request"
+                        ]
+                      }
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "sequence": {
+                            "type": "integer"
+                          },
+                          "direction": {
+                            "enum": [
+                              "out",
+                              "in"
+                            ]
+                          },
+                          "layer": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sequence",
+                          "direction",
+                          "layer",
+                          "text"
+                        ]
+                      }
+                    },
+                    "skippedSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "finalResponse": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "termination": {
+                      "enum": [
+                        "completed",
+                        "final-answer",
+                        "max-turns",
+                        "max-tool-calls",
+                        "timeout",
+                        "cancelled",
+                        "provider-error",
+                        "harness-error",
+                        "step-failed",
+                        "credentials"
+                      ]
+                    },
+                    "harnessError": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "connectionError": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "skipReason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "serverInstructions": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "placement": {
+                          "type": "string"
+                        },
+                        "contentHash": {
+                          "type": "string"
+                        },
+                        "characters": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "placement",
+                        "contentHash",
+                        "characters"
+                      ]
+                    },
+                    "serverInitiated": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "method": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "method"
+                        ]
+                      }
+                    },
+                    "timeouts": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "item": {
+                          "type": "object",
+                          "properties": {
+                            "seconds": {
+                              "type": "number"
+                            },
+                            "source": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "seconds",
+                            "source"
+                          ]
+                        },
+                        "toolCall": {
+                          "type": "object",
+                          "properties": {
+                            "seconds": {
+                              "type": "number"
+                            },
+                            "source": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "seconds",
+                            "source"
+                          ]
+                        },
+                        "modelCall": {
+                          "type": "object",
+                          "properties": {
+                            "seconds": {
+                              "type": "number"
+                            },
+                            "source": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "seconds",
+                            "source"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "item",
+                        "toolCall",
+                        "modelCall"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "duration": {
+                      "$comment": "Represents a System.TimeSpan value.",
+                      "type": "string",
+                      "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+                    }
+                  },
+                  "required": [
+                    "scenarioKey",
+                    "category"
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "errored",
+                    "skipped",
+                    "cancelled"
+                  ]
+                },
+                "outcomeReason": {
+                  "type": "string"
+                },
+                "assertions": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "assertionId": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "enum": [
+                          "blocking",
+                          "advisory"
+                        ]
+                      },
+                      "outcome": {
+                        "enum": [
+                          "passed",
+                          "failed",
+                          "errored",
+                          "skipped",
+                          "inconclusive"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "expected": true,
+                      "actual": true,
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      "stepId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "assertionId",
+                      "type",
+                      "severity",
+                      "outcome",
+                      "message"
+                    ]
+                  }
+                },
+                "criteria": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "text",
+                      "status"
+                    ]
+                  }
+                },
+                "rules": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "ruleId": {
+                        "type": "string"
+                      },
+                      "level": {
+                        "enum": [
+                          "error",
+                          "warning",
+                          "info"
+                        ]
+                      },
+                      "outcome": {
+                        "enum": [
+                          "passed",
+                          "failed",
+                          "errored",
+                          "skipped",
+                          "inconclusive"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "required": [
+                      "ruleId",
+                      "level",
+                      "outcome",
+                      "message",
+                      "evidence"
+                    ]
+                  }
+                },
+                "lint": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "ruleId": {
+                        "type": "string"
+                      },
+                      "level": {
+                        "enum": [
+                          "error",
+                          "warning",
+                          "info"
+                        ]
+                      },
+                      "tool": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "ruleId",
+                      "level",
+                      "tool",
+                      "message"
+                    ]
+                  }
+                },
+                "metrics": {
+                  "type": "object",
+                  "properties": {
+                    "toolSelection": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "integer"
+                        },
+                        "denominator": {
+                          "type": "integer"
+                        },
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ]
+                    },
+                    "argumentAccuracy": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "integer"
+                        },
+                        "denominator": {
+                          "type": "integer"
+                        },
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ]
+                    },
+                    "argumentSchemaCompliance": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "integer"
+                        },
+                        "denominator": {
+                          "type": "integer"
+                        },
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ]
+                    },
+                    "executionSuccess": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "integer"
+                        },
+                        "denominator": {
+                          "type": "integer"
+                        },
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ]
+                    },
+                    "expectedFailures": {
+                      "type": "integer"
+                    },
+                    "outputCorrectness": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "integer"
+                        },
+                        "denominator": {
+                          "type": "integer"
+                        },
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ]
+                    },
+                    "multiStep": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "integer"
+                        },
+                        "denominator": {
+                          "type": "integer"
+                        },
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ]
+                    },
+                    "toolLatenciesMs": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "modelLatenciesMs": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "modelToolCalls": {
+                      "type": "integer"
+                    },
+                    "turns": {
+                      "type": "integer"
+                    },
+                    "inputTokens": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "outputTokens": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "failureCategories": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "trace",
+                "outcome",
+                "outcomeReason",
+                "assertions",
+                "criteria",
+                "rules",
+                "lint",
+                "metrics",
+                "failureCategories"
+              ]
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "category",
+          "type",
+          "source",
+          "contentHash",
+          "summary",
+          "items"
+        ]
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "integer"
+              },
+              "toolSelection": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer"
+                  },
+                  "denominator": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ]
+              },
+              "argumentAccuracy": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer"
+                  },
+                  "denominator": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ]
+              },
+              "argumentSchemaCompliance": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer"
+                  },
+                  "denominator": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ]
+              },
+              "executionSuccess": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer"
+                  },
+                  "denominator": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ]
+              },
+              "expectedFailures": {
+                "type": "integer"
+              },
+              "outputCorrectness": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer"
+                  },
+                  "denominator": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ]
+              },
+              "multiStep": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer"
+                  },
+                  "denominator": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ]
+              },
+              "toolLatency": {
+                "type": "object",
+                "properties": {
+                  "samples": {
+                    "type": "integer"
+                  },
+                  "medianMs": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "p95Ms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "maxMs": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "samples"
+                ]
+              },
+              "modelLatency": {
+                "type": "object",
+                "properties": {
+                  "samples": {
+                    "type": "integer"
+                  },
+                  "medianMs": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "p95Ms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "maxMs": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "samples"
+                ]
+              },
+              "inputTokens": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "outputTokens": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "items",
+              "toolSelection",
+              "argumentAccuracy",
+              "argumentSchemaCompliance",
+              "executionSuccess",
+              "outputCorrectness",
+              "multiStep",
+              "toolLatency",
+              "modelLatency"
+            ]
+          },
+          "scenarios": {
+            "type": "integer"
+          },
+          "passed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "errored": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "target",
+          "metrics",
+          "scenarios",
+          "passed",
+          "failed",
+          "errored",
+          "skipped"
+        ]
+      }
+    },
+    "verdict": {
+      "enum": [
+        "passed",
+        "failed",
+        "errored"
+      ]
+    },
+    "verdictReason": {
+      "type": "string"
+    },
+    "stoppedReason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "catalogHashes": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "providerModelIds": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "modelIdentities": {
+      "type": "array",
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string"
+              },
+              "requested": {
+                "type": "string"
+              },
+              "resolved": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "requested",
+              "source"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "identity"
+        ]
+      }
+    },
+    "judge": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "identity": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "requested": {
+              "type": "string"
+            },
+            "resolved": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "fingerprint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "provider",
+            "requested",
+            "source"
+          ]
+        },
+        "samples": {
+          "type": "integer"
+        },
+        "rubrics": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "contentHash": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "contentHash",
+              "source"
+            ]
+          }
+        }
+      },
+      "required": [
+        "model",
+        "identity",
+        "samples",
+        "rubrics"
+      ]
+    },
+    "catalogOverride": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "server": {
+          "type": "string"
+        },
+        "contentHash": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "serverDescription": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "description"
+            ]
+          }
+        }
+      },
+      "required": [
+        "key",
+        "server",
+        "contentHash",
+        "tools"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "masking": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "ruleSet": {
+          "type": "string"
+        },
+        "maskedValues": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ruleSet",
+        "maskedValues"
+      ]
+    },
+    "regression": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "baselineRunId": {
+          "type": "string"
+        },
+        "currentRunId": {
+          "type": "string"
+        },
+        "comparability": {
+          "type": "object",
+          "properties": {
+            "differences": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "dimension": {
+                    "type": "string"
+                  },
+                  "primary": {
+                    "type": "boolean"
+                  },
+                  "baseline": {
+                    "type": "string"
+                  },
+                  "current": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dimension",
+                  "primary",
+                  "baseline",
+                  "current"
+                ]
+              }
+            },
+            "intendedDimension": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confounded": {
+              "type": "boolean"
+            },
+            "statement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "differences",
+            "confounded",
+            "statement"
+          ]
+        },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "target": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "environment": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "classification": {
+                "enum": [
+                  "new-failure",
+                  "resolved",
+                  "persistent-failure",
+                  "stable",
+                  "added",
+                  "removed",
+                  "inconclusive",
+                  "test-changed"
+                ]
+              },
+              "confidence": {
+                "enum": [
+                  "significant",
+                  "unconfirmed",
+                  "low-confidence",
+                  "not-applicable"
+                ]
+              },
+              "baselineVerdict": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "errored",
+                  "skipped",
+                  "cancelled",
+                  null
+                ]
+              },
+              "currentVerdict": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "errored",
+                  "skipped",
+                  "cancelled",
+                  null
+                ]
+              },
+              "baselinePassRate": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "currentPassRate": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "baselineTrials": {
+                "type": "integer"
+              },
+              "currentTrials": {
+                "type": "integer"
+              },
+              "pValue": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "failureCategoriesChanged": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "classification",
+              "confidence",
+              "note"
+            ]
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "tool-selection",
+                  "argument",
+                  "performance",
+                  "token-usage",
+                  "metric",
+                  "pass-rate"
+                ]
+              },
+              "subject": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "degradation": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "subject",
+              "description",
+              "degradation"
+            ]
+          }
+        },
+        "catalog": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "server": {
+                "type": "string"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "breaking",
+                        "behavioural-risk",
+                        "non-breaking"
+                      ]
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "tool",
+                    "description"
+                  ]
+                }
+              },
+              "affectedScenarios": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "server",
+              "changes",
+              "affectedScenarios"
+            ]
+          }
+        },
+        "toolSelection": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "baseline": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer"
+                  },
+                  "denominator": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ]
+              },
+              "current": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer"
+                  },
+                  "denominator": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ]
+              },
+              "baselineInputTokens": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "currentInputTokens": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "tool",
+              "baseline",
+              "current"
+            ]
+          }
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "matched": {
+              "type": "integer"
+            },
+            "newFailures": {
+              "type": "integer"
+            },
+            "significantNewFailures": {
+              "type": "integer"
+            },
+            "resolved": {
+              "type": "integer"
+            },
+            "persistentFailures": {
+              "type": "integer"
+            },
+            "stable": {
+              "type": "integer"
+            },
+            "added": {
+              "type": "integer"
+            },
+            "removed": {
+              "type": "integer"
+            },
+            "inconclusive": {
+              "type": "integer"
+            },
+            "testChanged": {
+              "type": "integer"
+            },
+            "breakingCatalogChanges": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "required": [
+        "baselineRunId",
+        "currentRunId",
+        "comparability",
+        "scenarios",
+        "findings",
+        "catalog",
+        "counts"
+      ]
+    },
+    "gate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "policy": {
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "passed",
+            "failed",
+            "inconclusive"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "metric": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "blocking": {
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "unavailable"
+                ]
+              },
+              "actual": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "metric",
+              "condition",
+              "scope",
+              "blocking",
+              "status",
+              "detail"
+            ]
+          }
+        }
+      },
+      "required": [
+        "policy",
+        "verdict",
+        "reason",
+        "rules"
+      ]
+    }
+  },
+  "required": [
+    "runId",
+    "startedAt",
+    "duration",
+    "engineVersion",
+    "environment",
+    "scenarios",
+    "targets",
+    "verdict",
+    "verdictReason",
+    "catalogHashes",
+    "providerModelIds"
+  ]
+}

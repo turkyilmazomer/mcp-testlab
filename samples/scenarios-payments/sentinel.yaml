@@ -1,0 +1,26 @@
+# Sample project for samples/demo-mcp-server-payments. How to start it: README.md.
+apiVersion: sentinel/v1
+kind: Project
+metadata:
+  project: payments-support
+servers:
+  - key: payments
+    environments:
+      test:
+        transport: streamable-http
+        url: http://127.0.0.1:5210/mcp
+models:
+  - key: qwen3
+    provider: ollama
+    endpoint: http://127.0.0.1:11434
+    model: qwen3:8b
+    parameters: { temperature: 0, seed: 42, reasoning: off }
+agentProfiles:
+  - key: support-assistant
+    systemPrompt: >-
+      You are a customer support assistant with access to the payments system. Use the tools to answer. Be brief.
+    limits: { maxTurns: 6, maxToolCalls: 6 }
+defaults:
+  environment: test
+  models: [qwen3]
+  agentProfile: support-assistant

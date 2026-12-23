@@ -1,0 +1,68 @@
+# A complete example: two pools in separate zones, ingress terminating TLS, restricted egress. `helm lint` and the
+# chart tests render the chart with this file; copy it as the starting point for a real environment.
+image:
+  tag: "0.1.0"
+api:
+  publicUrl: https://sentinel.internal.example
+  authentication:
+    authority: https://idp.internal.example/realms/sentinel
+  bootstrapAdminSubject: 0b6c2a58-0000-4000-8000-000000000001
+  previousKeyringCertificates:          # rotated in 2026: keys written before still decrypt
+    - { pfxKey: keyring-2025.pfx, passwordKey: keyring-2025-password }
+  workerClients:
+    - clientId: sentinel-worker
+      pools: [general]
+    - clientId: sentinel-worker-orders
+      pools: [orders-zone]
+  reverseProxy:
+    trustedProxies: [10.42.0.0/16]
+  otlpEndpoint: http://otel-collector.monitoring:4317
+  caBundleConfigMap: corporate-ca
+ingress:
+  enabled: true
+  className: nginx
+  host: sentinel.internal.example
+  tlsSecret: sentinel-ingress-tls
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTPS
+workers:
+  pools:
+    - name: general
+      replicas: 2
+      maxConcurrency: 8
+      platformNetworks: [10.42.0.0/16, 10.43.0.0/16, 10.10.5.0/24]
+      egressTargets:
+        - { cidr: 10.60.0.0/16, ports: [443] }
+      resources:
+        requests: { cpu: "250m", memory: 512Mi }
+        limits: { cpu: "2", memory: 2Gi }
+    - name: orders-zone
+      replicas: 1
+      maxConcurrency: 4
+      clientId: sentinel-worker-orders
+      existingSecret: mcp-sentinel-worker-orders
+      platformNetworks: [10.42.0.0/16, 10.43.0.0/16, 10.10.5.0/24]
+      egressTargets:
+        - { cidr: 10.70.12.0/24, ports: [443, 8443] }
+        - { cidr: 10.60.0.0/16, ports: [443] }
+      resources:
+        requests: { cpu: "250m", memory: 512Mi }
+        limits: { cpu: "2", memory: 2Gi }
+      nodeSelector: { mcp-sentinel/zone: orders }
+      tolerations:
+        - { key: mcp-sentinel/zone, operator: Equal, value: orders, effect: NoSchedule }
+networkPolicy:
+  apiIngressFrom:
+    - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } }
+  platformEgress:
+    - to: [{ ipBlock: { cidr: 10.10.5.0/24 } }]       # SQL Server, RabbitMQ (data zone)
+      ports: [{ port: 1433, protocol: TCP }, { port: 5671, protocol: TCP }, { port: 5672, protocol: TCP }]
+    - to: [{ ipBlock: { cidr: 10.20.1.10/32 } }]      # IdP
+      ports: [{ port: 443, protocol: TCP }]
+    - to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } } }]
+      ports: [{ port: 4317, protocol: TCP }]
+  brokerEgress:
+    - to: [{ ipBlock: { cidr: 10.10.5.0/24 } }]
+      ports: [{ port: 5671, protocol: TCP }, { port: 5672, protocol: TCP }]
+    - to: [{ ipBlock: { cidr: 10.20.1.10/32 } }]      # workers sign in at the IdP (client credentials)
+      ports: [{ port: 443, protocol: TCP }]

@@ -1,0 +1,12 @@
+# Scripted model (deterministic test double, no LLM): behaves like a well-behaved assistant for the inventory samples.
+rules:
+  - when: { turn: 1, userMatches: "(?i)AB-1234" }
+    respond:
+      toolCalls:
+        - name: get_stock
+          arguments: { sku: AB-1234, warehouse: IST }
+  - when: { afterTool: get_stock }
+    respond:
+      text: "Stock result: {{lastToolText}}"
+  - respond:
+      text: "I can only help with inventory questions."

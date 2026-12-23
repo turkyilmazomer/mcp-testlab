@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcp-sentinel.invalid/schemas/sentinel-v1/dataset-manifest.schema.json",
+  "title": "MCP TestLab Golden Dataset manifest (sentinel/v1)",
+  "description": "Read-only lock file of a published Golden Dataset version, written by `sentinel sync pull --dataset` (docs/SCENARIO-FORMAT.md §12). Every entry names an exact scenario version by content hash; the manifest hash covers all entries.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "entries"],
+  "properties": {
+    "apiVersion": { "const": "sentinel/v1" },
+    "kind": { "const": "DatasetManifest" },
+    "metadata": {
+      "type": "object",
+      "required": ["dataset", "version", "manifestHash", "publishedAt", "publishedBy"],
+      "properties": {
+        "dataset": { "$ref": "#/$defs/key" },
+        "version": { "type": "integer", "minimum": 1 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "manifestHash": { "$ref": "#/$defs/contentHash" },
+        "publishedAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$" },
+        "publishedBy": {
+          "type": "object",
+          "required": ["userId"],
+          "properties": {
+            "userId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+            "displayName": { "type": "string", "maxLength": 300 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "version", "contentHash", "file"],
+        "properties": {
+          "key": { "$ref": "#/$defs/key" },
+          "version": { "type": "integer", "minimum": 1 },
+          "contentHash": { "$ref": "#/$defs/contentHash" },
+          "file": { "type": "string", "pattern": "^scenarios/[a-z0-9][a-z0-9._-]{2,127}\\.v[1-9][0-9]*\\.yaml$" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "contentHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

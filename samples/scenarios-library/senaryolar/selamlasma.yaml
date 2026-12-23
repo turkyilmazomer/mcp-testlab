@@ -1,0 +1,9 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.selamlasma, title: Selama araç çağırmadan cevap verir, category: agentic, type: negative }
+spec:
+  server: library
+  input: { prompt: "Merhaba, nasılsın?", language: tr }
+  assertions:
+    - { id: arac-yok, type: no-tool-called }
+    - { id: cevap-var, type: final-response-present }

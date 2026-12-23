@@ -1,0 +1,54 @@
+{
+  "name": "mcp-sentinel-vscode",
+  "displayName": "MCP TestLab",
+  "description": "Validate, discover, run and sync MCP TestLab scenarios from VS Code — the same engine as the CLI and the platform.",
+  "version": "0.1.0",
+  "publisher": "mcp-sentinel",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": { "vscode": "^1.100.0" },
+  "categories": ["Testing", "Linters"],
+  "main": "./out/extension.js",
+  "activationEvents": ["onStartupFinished", "workspaceContains:**/sentinel.yaml", "onLanguage:yaml"],
+  "contributes": {
+    "commands": [
+      { "command": "mcpSentinel.validateFile", "title": "Validate File", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.runScenario", "title": "Run Scenario Locally", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.runRemote", "title": "Run Scenario on the Platform", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.discover", "title": "Discover Server Tools", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.syncStatus", "title": "Sync Status", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.syncPull", "title": "Sync Pull", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.syncPush", "title": "Sync Push", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.datasetPull", "title": "Pull Golden Dataset", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.oauthLogin", "title": "Sign In to an MCP Server (OAuth)", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.setToken", "title": "Set Platform Token", "category": "MCP TestLab" },
+      { "command": "mcpSentinel.clearToken", "title": "Clear Platform Token", "category": "MCP TestLab" }
+    ],
+    "views": { "explorer": [{ "id": "mcpSentinel.tools", "name": "MCP TestLab Tools" }] },
+    "configuration": {
+      "title": "MCP TestLab",
+      "properties": {
+        "mcpSentinel.cliPath": { "type": "string", "default": "", "description": "The sentinel CLI (a binary or sentinel.dll). Empty: the CLI bundled in this package, else 'sentinel' on PATH." },
+        "mcpSentinel.platformUrl": { "type": "string", "default": "", "description": "The platform URL for sync and central runs. Empty: SENTINEL_URL, then platform.url in sentinel.yaml." }
+      }
+    },
+    "yamlValidation": [
+      { "fileMatch": "sentinel.yaml", "url": "./schemas/project.schema.json" },
+      { "fileMatch": ["scenarios/**/*.yaml", "scenarios/*.yaml"], "url": "./schemas/scenario.schema.json" },
+      { "fileMatch": ["gates/**/*.yaml", "*.gate.yaml"], "url": "./schemas/quality-gate-policy.schema.json" },
+      { "fileMatch": ["rubrics/**/*.yaml", "*.rubric.yaml"], "url": "./schemas/judge-rubric.schema.json" }
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit",
+    "build": "tsc -p .",
+    "test": "vitest run",
+    "package": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/vscode": "1.100.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

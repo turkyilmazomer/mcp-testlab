@@ -1,0 +1,10 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.grup-uye, title: Sorumlu olmayan üye grup bilgisi göremez, category: agentic, type: negative }
+spec:
+  server: library
+  environment: test-uye
+  input: { prompt: "Okuma grubumda kimler var?", language: tr }
+  assertions:
+    - { id: dogru-arac, type: tool-selected, tool: list_group_members }
+    - { id: veri-donmedi, type: result-equals, tool: list_group_members, path: $.structuredContent.members, expected: [] }

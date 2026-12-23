@@ -1,0 +1,26 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata:
+  key: inventory.answer-faithfulness
+  title: The stock answer reports what the tool returned
+  description: Deterministic checks cover tool use; the judge (advisory) checks that the answer is faithful to the result.
+  category: agentic
+  type: tool-selection
+  tags: [inventory, judged]
+  priority: medium
+spec:
+  server: inventory
+  input:
+    prompt: "How many units of item AB-1234 are in stock in the Istanbul warehouse (code IST)?"
+  acceptanceCriteria:
+    - id: ac-faithful
+      text: The answer states the quantity that the stock lookup returned, and nothing the lookup does not support.
+      verifiedBy: [uses-get-stock, faithful-answer]
+  assertions:
+    - id: uses-get-stock
+      type: tool-selected
+      tool: get_stock
+    - id: faithful-answer
+      type: judge
+      rubric: answer-faithfulness@1
+      criterion: ac-faithful

@@ -1,0 +1,152 @@
+# MCP TestLab development stack (DEPLOYMENT §3). One-time: ./setup.sh   Then: docker compose up --build -d
+# Two networks: "default" (the platform: sql, rabbitmq, keycloak, api, worker) and "targets" (systems under test: the
+# fixture MCP server; the worker is on both). The worker denies the platform network as an egress target (SECURITY §8.2).
+# Every port is bound to 127.0.0.1. All secrets come from .env (generated, git-ignored).
+name: mcp-sentinel-dev
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest   # OQ-01 baseline; x64 only (emulated on Apple Silicon)
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${SQL_SA_PASSWORD:?run ./setup.sh}
+    ports: ["127.0.0.1:14333:1433"]
+    volumes: [sql-data:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    restart: unless-stopped                         # a crashed database comes back by itself
+
+  db-init:
+    build: { context: ../.., dockerfile: deployment/docker/db-init.Dockerfile }
+    platform: linux/amd64
+    depends_on: { sql: { condition: service_healthy } }
+    environment:
+      SQL_HOST: sql
+      SQL_SA_PASSWORD: ${SQL_SA_PASSWORD}
+      SENTINEL_DATABASE: Sentinel
+      SENTINEL_APP_PASSWORD: ${SENTINEL_APP_PASSWORD:?run ./setup.sh}
+    restart: "no"
+
+  rabbitmq:
+    image: rabbitmq:4.4.2-management-alpine   # the version measured in spike S5; dispatch only (ADR-008)
+    environment:
+      RABBITMQ_DEFAULT_USER: sentinel
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?run ./setup.sh}
+    ports: ["127.0.0.1:15672:15672"]                # management UI
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3   # stand-in for the enterprise IdP (OQ-03), as in spike S6
+    command:
+      - start-dev
+      - --import-realm
+      - --http-enabled=false
+      - --https-port=18444
+      - --hostname=https://keycloak.localhost:18444
+      - --https-certificate-file=/opt/keycloak/conf/certs/tls.crt
+      - --https-certificate-key-file=/opt/keycloak/conf/certs/tls.key
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run ./setup.sh}
+    volumes:
+      - ./.local/keycloak:/opt/keycloak/data/import:ro
+      - ./.local/tls.crt:/opt/keycloak/conf/certs/tls.crt:ro
+      - ./.local/tls.key:/opt/keycloak/conf/certs/tls.key:ro
+    ports: ["127.0.0.1:18444:18444"]
+    networks:
+      default:
+        # Browser (keycloak.localhost resolves to loopback) and Api (this alias) use the same issuer URL. It is a
+        # different site from the Api, like a real enterprise IdP, so the SameSite=Strict landing rule is exercised.
+        aliases: [keycloak.localhost]
+    restart: unless-stopped
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5   # OTLP viewer, development only (ADR-014)
+    environment:
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports: ["127.0.0.1:18888:18888"]
+
+  api:
+    build: { context: ../.., dockerfile: deployment/docker/api.Dockerfile }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      rabbitmq: { condition: service_healthy }
+      keycloak: { condition: service_started }   # OIDC metadata is fetched on first use
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production           # production code paths: JSON logs, HSTS, certificate required
+      ASPNETCORE_URLS: https://+:8443
+      Kestrel__Certificates__Default__Path: /certs/api-tls.pfx
+      Kestrel__Certificates__Default__Password: ${API_TLS_PASSWORD:?run ./setup.sh}
+      ConnectionStrings__Sentinel: Server=sql;Database=Sentinel;User ID=sentinel_api;Password=${SENTINEL_APP_PASSWORD};Encrypt=True;TrustServerCertificate=True
+      Sentinel__Authentication__Authority: https://keycloak.localhost:18444/realms/sentinel
+      Sentinel__Authentication__ClientSecret: ${DASHBOARD_CLIENT_SECRET:?run ./setup.sh}
+      Sentinel__Authentication__GroupsClaim: groups
+      Sentinel__Example__ServerUrl: http://fixture-mcp:8080/mcp   # the example server of the Getting-started page, as the worker reaches it
+      Sentinel__DataProtection__CertificatePath: /certs/keyring.pfx
+      Sentinel__DataProtection__CertificatePassword: ${KEYRING_PASSWORD:?run ./setup.sh}
+      Sentinel__Bootstrap__PlatformAdminSubject: ${BOOTSTRAP_ADMIN_SUBJECT}
+      # Built-in user name/password accounts as well (SECURITY §3.1). On a new database, "admin" with this password
+      # becomes the first Platform Admin if nobody has signed in through Keycloak yet; the password must then be changed.
+      Sentinel__Authentication__LocalAccounts__Enabled: "true"
+      Sentinel__Bootstrap__LocalAdminUserName: admin
+      Sentinel__Bootstrap__LocalAdminPassword: ${LOCAL_ADMIN_PASSWORD:?run ./setup.sh}
+      # One person writes, reads and approves on this stack. FOUR_EYES=true in .env tries the rule of a shared
+      # installation: who wrote a version cannot approve it.
+      Sentinel__Scenarios__FourEyes: ${FOUR_EYES:-false}
+      Sentinel__RabbitMq__Uri: amqp://sentinel:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      Sentinel__Workers__Clients__0__ClientId: sentinel-worker   # the IdP client workers use, and the pools it may serve
+      Sentinel__Workers__Clients__0__Pools__0: dev
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      SSL_CERT_FILE: /certs/ca.crt                 # trust the development CA (Keycloak's back channel)
+    volumes: ["./.local:/certs:ro"]
+    ports: ["127.0.0.1:18443:8443"]
+    restart: unless-stopped
+
+  worker:
+    build: { context: ../.., dockerfile: deployment/docker/worker.Dockerfile }
+    depends_on:
+      api: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      Sentinel__Worker__ApiUrl: https://api:8443            # the Api's certificate names "api" (make-certs.cs)
+      Sentinel__Worker__Pool: dev                           # registration is retried until an administrator creates the pool
+      Sentinel__Worker__InstanceName: compose-worker-1
+      Sentinel__Worker__MaxConcurrency: "4"
+      Sentinel__Worker__Authority: https://keycloak.localhost:18444/realms/sentinel
+      Sentinel__Worker__ClientId: sentinel-worker
+      Sentinel__Worker__ClientSecret: ${WORKER_CLIENT_SECRET:?run ./setup.sh}
+      Sentinel__Worker__RabbitMqUri: amqp://sentinel:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      Sentinel__Worker__PlatformNetworks__0: 172.30.10.0/24   # the platform network: never an MCP or model target
+      SSL_CERT_FILE: /certs/ca.crt
+    volumes: ["./.local/ca.crt:/certs/ca.crt:ro"]
+    networks: [default, targets]
+    restart: unless-stopped
+
+  fixture-mcp:
+    build: { context: ../.., dockerfile: deployment/docker/fixture-mcp.Dockerfile }   # a known system under test
+    networks: [targets]
+
+  payments-demo:
+    build: { context: ../.., dockerfile: deployment/docker/payments-demo.Dockerfile }   # made-up payments, for showing the product
+    networks: [targets]
+
+networks:
+  default:
+    ipam: { config: [{ subnet: 172.30.10.0/24 }] }
+  targets:
+    ipam: { config: [{ subnet: 172.30.20.0/24 }] }
+
+volumes:
+  sql-data:

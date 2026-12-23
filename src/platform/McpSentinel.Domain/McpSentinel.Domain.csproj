@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Aggregates and invariants by module (ARCHITECTURE §5). No EF Core, no ASP.NET Core: mappings live in Infrastructure. -->
+</Project>

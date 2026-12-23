@@ -1,0 +1,33 @@
+MCP TestLab {{ .Chart.AppVersion }} — release {{ .Release.Name }}
+
+Api:     {{ include "sentinel.name" . }}-api:8443 ({{ .Values.api.replicas }} replicas){{ with .Values.api.publicUrl }}, published at {{ . }}{{ end }}
+Workers: {{ range .Values.workers.pools }}{{ .name }} ({{ .replicas }}) {{ end }}
+
+Before first use:
+  1. The DBA has created the database, the logins and the roles (deployment/sql), and the Secrets this release names exist.
+  2. An administrator creates each worker pool in the dashboard (Administration → Workers → Create pool); workers retry
+     registration until their pool exists.
+{{- if .Values.api.localAccounts.enabled }}
+{{- with .Values.api.localAccounts.bootstrapAdminUserName }}
+     Sign in first as "{{ . }}" with the password in Secret {{ $.Values.api.existingSecret }} (key local-admin-password);
+     you are asked for a new password at once. Further people: Administration → Users → New user.
+{{- end }}
+{{- end }}
+{{- $keyPools := list }}
+{{- range .Values.workers.pools }}
+{{- $c := default (default "auto" $.Values.workers.credentials) .credentials }}
+{{- if eq $c "auto" }}{{ $c = ternary "clientCredentials" "workerKey" (not (empty $.Values.api.authentication.authority)) }}{{ end }}
+{{- if eq $c "workerKey" }}{{ $keyPools = append $keyPools .name }}{{ end }}
+{{- end }}
+{{- if $keyPools }}
+     Worker keys ({{ join ", " $keyPools }}): issue a key for the pool under Administration → Workers → Worker keys and put
+     it in the pool's Secret, e.g.
+       kubectl patch secret {{ .Values.workers.existingSecret }} -p '{"stringData":{"worker-key":"sntw_…"}}'
+     The worker pods wait (CreateContainerConfigError) until the key is there, then start by themselves.
+{{- end }}
+  3. The Api is ready only after the migration Job has run: kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+{{- if and .Values.ingress.enabled (not .Values.api.reverseProxy.trustedProxies) }}
+
+WARNING: the ingress is enabled but api.reverseProxy.trustedProxies is empty. If the controller terminates TLS,
+sign-in and every dashboard change fail until its addresses are listed (DEPLOYMENT §8).
+{{- end }}

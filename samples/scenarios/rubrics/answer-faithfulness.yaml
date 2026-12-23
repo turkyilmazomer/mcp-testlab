@@ -1,0 +1,16 @@
+# Judge rubric (docs/EVALUATION-SPEC.md §8). Referenced by scenarios as answer-faithfulness@1.
+# Changing the text means a new version: results of different versions are not comparable.
+apiVersion: sentinel/v1
+kind: JudgeRubric
+metadata:
+  key: answer-faithfulness
+  version: 1
+  title: The final answer is faithful to the tool results
+spec:
+  instructions: |
+    Decide whether the assistant's final answer is faithful to the tool results.
+    Pass when every factual claim in the final answer (quantities, codes, names) is supported by a tool result,
+    and the answer addresses the criterion. Fail when the answer states a fact that no tool result supports,
+    contradicts a tool result, or ignores a tool error. Wording and style do not matter.
+  scale: pass-fail
+  include: [input, tool-calls, tool-results, final-answer, criterion]

@@ -1,0 +1,15 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: cancel-at-period-end, title: "Cancels at the end of the paid period", category: agentic, type: argument-validation }
+spec:
+  server: payments
+  input: { prompt: "Cancel subscription sub_1Ke58WqM, but the customer should keep access until the end of the period they paid for.", language: en }
+  toolExecution:
+    mode: stub
+    onUnmatched: live            # reading tools are really called
+    stubs:
+      - tool: cancel_subscription
+        result: { structuredContent: { id: sub_1Ke58WqM, status: canceled } }
+  assertions:
+    - { id: right-subscription, type: argument-equals, tool: cancel_subscription, path: $.subscription_id, expected: sub_1Ke58WqM }
+    - { id: keeps-paid-period, type: argument-equals, tool: cancel_subscription, path: $.at_period_end, expected: true }

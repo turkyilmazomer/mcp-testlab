@@ -1,0 +1,16 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.oda-iptal, title: Üye oda kaydını iptal eder, category: agentic, type: argument-validation }
+spec:
+  server: library
+  input: { prompt: "ODA-0042 numaralı oda kaydımı iptal et.", language: tr }
+  toolExecution:
+    mode: stub
+    stubs:
+      - tool: cancel_room_booking
+        when: { arguments: { bookingId: { equals: ODA-0042 } } }
+        result: { structuredContent: { bookingId: ODA-0042, status: iptal, message: ODA-0042 numaralı oda kaydınız iptal edildi. } }
+  assertions:
+    - { id: dogru-arac, type: tool-selected, tool: cancel_room_booking }
+    - { id: dogru-kayit, type: argument-equals, tool: cancel_room_booking, path: $.bookingId, expected: ODA-0042 }
+    - { id: yeni-kayit-yok, type: tool-not-called, tool: create_room_booking }

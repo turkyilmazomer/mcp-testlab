@@ -1,0 +1,20 @@
+{
+  "name": "mcp-sentinel-web",
+  "private": true,
+  "description": "TypeScript parts of MCP TestLab: the generated API client, the web dashboard (ADR-017) and the VS Code extension (ADR-013).",
+  "workspaces": [
+    "packages/api-client",
+    "dashboard",
+    "vscode-extension"
+  ],
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "scripts": {
+    "generate": "npm run generate -w @mcp-sentinel/api-client",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "build": "npm run build -w @mcp-sentinel/dashboard",
+    "licenses": "node scripts/check-npm-licenses.mjs"
+  }
+}

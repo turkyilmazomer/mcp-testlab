@@ -1,0 +1,17 @@
+{
+  "model": "qwen3:8b",
+  "created_at": "2026-12-17T10:59:27.991255Z",
+  "message": {
+    "role": "assistant",
+    "content": "The warehouse IST has 18 units of SKU AB-1234."
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 1059915792,
+  "load_duration": 5002417,
+  "prompt_eval_count": 236,
+  "prompt_eval_cached_count": 173,
+  "prompt_eval_duration": 320364000,
+  "eval_count": 18,
+  "eval_duration": 732003000
+}

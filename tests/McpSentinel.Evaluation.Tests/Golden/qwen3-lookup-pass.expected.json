@@ -1,0 +1,52 @@
+{
+  "_note": "Real trace: qwen3:8b (Ollama, temperature 0, reasoning off) against the modern fixture server, 2026-12-17.",
+  "scenario": "samples/scenarios/inventory/lookup-stock-by-sku.yaml",
+  "outcome": "passed",
+  "assertions": [
+    {
+      "id": "selects-get-stock",
+      "outcome": "passed",
+      "message": "'get_stock' selected as call #1."
+    },
+    {
+      "id": "sku-is-exact",
+      "outcome": "passed",
+      "message": "'get_stock': '$.sku' = \"AB-1234\"."
+    },
+    {
+      "id": "warehouse-is-ist",
+      "outcome": "passed",
+      "message": "'get_stock': '$.warehouse' = \"IST\"."
+    },
+    {
+      "id": "args-valid",
+      "outcome": "passed",
+      "message": "'get_stock': arguments valid."
+    },
+    {
+      "id": "no-mutation",
+      "outcome": "passed",
+      "message": "'adjust_stock' was not called."
+    },
+    {
+      "id": "answer-mentions-quantity",
+      "outcome": "passed",
+      "message": "Final answer contains the expected text."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "ac-uses-exact-sku",
+      "status": "passed"
+    },
+    {
+      "id": "ac-reads-only",
+      "status": "passed"
+    },
+    {
+      "id": "ac-answers-quantity",
+      "status": "passed"
+    }
+  ],
+  "failureCategories": []
+}

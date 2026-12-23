@@ -1,0 +1,11 @@
+# The same server with one sentence more in one description: which unit the amount is in.
+apiVersion: sentinel/v1
+kind: CatalogOverride
+metadata: { key: refund-in-cents }
+spec:
+  server: payments
+  tools:
+    create_refund:
+      description: >-
+        Refund a payment, fully or in part. The money is returned to the customer at once and the refund cannot be undone.
+        The amount is in the smallest currency unit: 1000 means $10.00.

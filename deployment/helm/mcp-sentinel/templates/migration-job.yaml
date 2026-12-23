@@ -1,0 +1,46 @@
+{{- if .Values.migration.enabled }}
+{{- $name := include "sentinel.name" . -}}
+# Applies the EF Core migrations before the Api rolls out (DEPLOYMENT §6 step 2, §7: expand first). It connects with
+# the migrator login (sentinel_migrator: DDL, no application data rights beyond the migration); the Api never migrates
+# and reports not ready until this has run. Database creation, logins and roles stay with the DBA (deployment/sql).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "sentinel.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migration
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.migration.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migration.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "sentinel.labels" . | nindent 8 }}
+        app.kubernetes.io/component: migration
+    spec:
+      {{- include "sentinel.podCommon" . | nindent 6 }}
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: {{ include "sentinel.image" (list . "migrator") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          # Kubernetes expands $(VAR) from the Secret-backed variable; the manifest never holds the connection string.
+          args: ["--connection", "$(SENTINEL_MIGRATOR_CONNECTION)"]
+          env:
+            {{- include "sentinel.secretEnv" (list "SENTINEL_MIGRATOR_CONNECTION" .Values.migration.existingSecret "connection-string") | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+          resources:
+            requests: { cpu: "100m", memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 128Mi }
+{{- end }}

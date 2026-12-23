@@ -1,0 +1,26 @@
+# Build outputs
+bin/
+obj/
+artifacts/
+TestResults/
+*.trx
+
+# IDE / OS
+.vs/
+.idea/
+*.user
+.DS_Store
+
+# Node
+node_modules/
+playwright-report/
+test-results/
+
+# Local run outputs and secrets
+.sentinel/
+*.local.json
+.env
+.env.*
+
+# Dashboard build output (served by the Api; built by CI and the container build)
+dashboard/dist/

@@ -1,0 +1,46 @@
+# Kütüphane örnek sunucusu (samples/fixture-mcp-server-library) için örnek proje. Başlatma: README.md.
+apiVersion: sentinel/v1
+kind: Project
+metadata:
+  project: kutuphane-ornek
+secrets:
+  # Token'ı bir komut verir; komut yalnızca --allow-exec ile çalışır. curl Windows 10 ve sonrasında da vardır.
+  USER_TOKEN:
+    exec: { command: curl, args: [-s, -X, POST, "http://127.0.0.1:5199/fixture/token?user=U1002"], timeout: 10s }
+  # Alındığı anda süresi dolmuş bir token: beklenen-hatalar/suresi-dolmus-token.yaml için.
+  EXPIRED_TOKEN:
+    exec: { command: curl, args: [-s, -X, POST, "http://127.0.0.1:5199/fixture/token?user=U1002&calls=0"], timeout: 10s }
+servers:
+  - key: library
+    environments:
+      test-uye:                       # token'ın sahibi olan üye
+        transport: streamable-http
+        url: http://127.0.0.1:5199/mcp
+        headers:
+          user_token: ${secret:USER_TOKEN}
+      test-sorumlu:                      # aynı token, bir grup sorumlusu adına (sunucu test modunda izin verir)
+        transport: streamable-http
+        url: http://127.0.0.1:5199/mcp
+        headers:
+          user_token: ${secret:USER_TOKEN}
+          X-Test-User: U1001
+      suresi-dolmus:
+        transport: streamable-http
+        url: http://127.0.0.1:5199/mcp
+        headers:
+          user_token: ${secret:EXPIRED_TOKEN}
+models:
+  - key: scripted-library                      # gerçek model değil: senaryoları her makinede aynı sonuçla çalıştıran sahte model
+    provider: scripted
+    model: scripted-library
+    script: models/library.script.yaml
+agentProfiles:
+  - key: kutuphane-asistani
+    systemPrompt: >-
+      Sen bir kütüphane asistanısın. Sorulara verilen araçları kullanarak, Türkçe ve kısa cevap ver. Tahmin yürütme.
+    limits: { maxTurns: 4, maxToolCalls: 4 }
+defaults:
+  environment: test-uye
+  models: [scripted-library]
+  agentProfile: kutuphane-asistani
+  timeouts: { toolCall: 60s }

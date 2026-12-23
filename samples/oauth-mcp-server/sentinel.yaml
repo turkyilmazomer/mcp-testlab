@@ -1,0 +1,15 @@
+# An MCP server that acts for a person (ADR-022): every call needs that person's OAuth sign-in.
+# Read-only by design: request only the scopes your tests need, and keep the environment production-like, so only tools
+# the server marks read-only may run (SECURITY §11). Replace the URL and the scope with your server's. See README.md.
+apiVersion: sentinel/v1
+kind: Project
+metadata: { project: oauth-mcp-server }
+servers:
+  - key: partner
+    environments:
+      public:
+        transport: streamable-http
+        url: https://mcp.example.com/mcp
+        auth: { type: oauth, scopes: [catalog:read] }
+        isProductionLike: true
+defaults: { environment: public }

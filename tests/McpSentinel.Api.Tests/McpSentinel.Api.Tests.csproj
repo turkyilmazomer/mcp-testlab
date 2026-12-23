@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/platform/McpSentinel.Api/McpSentinel.Api.csproj" />
+    <ProjectReference Include="../../src/hosts/McpSentinel.Worker/McpSentinel.Worker.csproj" />
+    <ProjectReference Include="../../src/hosts/McpSentinel.Cli/McpSentinel.Cli.csproj" />
+    <!-- Built, not referenced: the end-to-end tests run it as the MCP server under test. -->
+    <ProjectReference Include="../../samples/fixture-mcp-server-dotnet/McpSentinel.Fixtures.McpServer/McpSentinel.Fixtures.McpServer.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- One SQL Server container per test assembly, same fixture as the migration tests. -->
+    <Compile Include="../McpSentinel.Infrastructure.Tests/SqlServerFixture.cs" Link="SqlServerFixture.cs" />
+    <Compile Include="../Shared/Fixtures.cs" Link="Fixtures.cs" />
+    <None Include="../../deployment/sql/*.sql" Link="sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

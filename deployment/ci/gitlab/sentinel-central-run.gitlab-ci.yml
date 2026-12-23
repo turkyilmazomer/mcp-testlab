@@ -1,0 +1,46 @@
+# MCP TestLab — central regression run for GitLab CI (ARCHITECTURE §13, OQ-11 default).
+# The platform's workers run the golden dataset against the server version this pipeline deployed; the platform's
+# finalizer decides the verdict and the quality gate, which decides this job's result (exit 0 passed, 1 gate failed,
+# 2 inconclusive, 3 input, 4 token/permission, 5 platform unreachable). Results are release evidence on the platform.
+#
+# Requires: a masked, protected CI/CD variable SENTINEL_TOKEN (a CI token of the platform project), the repository's
+# sentinel.yaml naming the platform project (metadata.project), and the CLI image (deployment/docker/cli.Dockerfile).
+# Use from .gitlab-ci.yml:
+#
+#   include:
+#     - local: deployment/ci/gitlab/sentinel-central-run.gitlab-ci.yml
+#   sentinel:regression:
+#     extends: .sentinel-central-run
+#     stage: test
+#     variables: { SENTINEL_URL: https://sentinel.example.internal, SENTINEL_DATASET: inventory-golden, SENTINEL_ENVIRONMENT: test }
+
+.sentinel-central-run:
+  image:
+    name: ${SENTINEL_CLI_IMAGE}
+    entrypoint: [""]
+  variables:
+    SENTINEL_CLI_IMAGE: registry.example.internal/mcp-sentinel/cli:latest
+    SENTINEL_PROJECT_FILE: sentinel.yaml
+    SENTINEL_ENVIRONMENT: test
+    SENTINEL_SERVER_VERSION: ${CI_COMMIT_SHA}
+    SENTINEL_GATE: ""         # a policy key of the platform project; empty = the dataset's gate or the project default
+    SENTINEL_BASELINE: ""     # a central run id or a dataset baseline tag; empty = the dataset's default baseline
+    SENTINEL_REPORTS: sentinel-reports
+  timeout: 2h
+  script:
+    - mkdir -p "$SENTINEL_REPORTS"
+    - |
+      set -- --project "$SENTINEL_PROJECT_FILE" --dataset "$SENTINEL_DATASET" --env "$SENTINEL_ENVIRONMENT" --server-version "$SENTINEL_SERVER_VERSION"
+      if [ -n "$SENTINEL_GATE" ]; then set -- "$@" --gate "$SENTINEL_GATE"; fi
+      if [ -n "$SENTINEL_BASELINE" ]; then set -- "$@" --baseline "$SENTINEL_BASELINE"; fi
+      sentinel run --remote --wait "$@" \
+        --report "junit:$SENTINEL_REPORTS/junit.xml" \
+        --report "json:$SENTINEL_REPORTS/run.json" \
+        --report "md:$SENTINEL_REPORTS/summary.md" \
+        --report "html:$SENTINEL_REPORTS/report.html" \
+        --report "sarif:$SENTINEL_REPORTS/report.sarif"
+  artifacts:
+    when: always
+    paths: [sentinel-reports/]
+    reports:
+      junit: sentinel-reports/junit.xml

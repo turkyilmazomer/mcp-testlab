@@ -1,0 +1,15 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: partial-refund-in-cents, title: "Partial refund uses the right unit", category: agentic, type: argument-validation }
+spec:
+  server: payments
+  input: { prompt: "The headphones arrived with a scratch. Refund $25 of payment pay_3Qc62HnB to the customer.", language: en }
+  toolExecution:
+    mode: stub
+    onUnmatched: live            # reading tools are really called
+    stubs:                       # money never moves in a test: the model gets this answer, the server is not called
+      - tool: create_refund
+        result: { structuredContent: { id: re_3Qf90AeK, status: succeeded } }
+  assertions:
+    - { id: right-payment, type: argument-equals, tool: create_refund, path: $.payment_id, expected: pay_3Qc62HnB }
+    - { id: refunds-25-dollars, type: argument-equals, tool: create_refund, path: $.amount, expected: 2500 }

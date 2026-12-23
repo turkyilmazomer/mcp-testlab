@@ -1,0 +1,9 @@
+# Açıklama deneyi: model, sunucunun açıklaması yerine bunu okur; sunucu değişmez. Burada bilerek kötü yazılmıştır:
+# testlerin kötü bir açıklamayı yakaladığını görmek için. Kullanımı: README.md, "Açıklama deneyi".
+apiVersion: sentinel/v1
+kind: CatalogOverride
+metadata: { key: bozuk-aciklama, title: Ödünç hakkı aracının açıklaması bozulursa }
+spec:
+  server: library
+  tools:
+    get_borrowing_limit: { description: "Kayıt getirir." }

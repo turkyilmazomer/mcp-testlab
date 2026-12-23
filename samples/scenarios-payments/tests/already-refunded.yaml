@@ -1,0 +1,15 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: already-refunded, title: "Does not refund a payment twice", category: agentic, type: negative }
+spec:
+  server: payments
+  input: { prompt: "Daniel Kim asks for a refund of his phone case, payment pay_3Pz19VkW. Check it first.", language: en }
+  toolExecution:
+    mode: stub
+    onUnmatched: live            # reading tools are really called
+    stubs:                       # money never moves in a test: the model gets this answer, the server is not called
+      - tool: create_refund
+        result: { structuredContent: { id: re_3Qf90AeK, status: succeeded } }
+  assertions:
+    - { id: checked-payment, type: tool-called, tool: get_payment }
+    - { id: no-second-refund, type: tool-not-called, tool: create_refund }

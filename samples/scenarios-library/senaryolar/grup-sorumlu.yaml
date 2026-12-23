@@ -1,0 +1,11 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.grup-sorumlu, title: Sorumlu okuma grubunu sorar, category: agentic, type: tool-selection }
+spec:
+  server: library
+  environment: test-sorumlu
+  input: { prompt: "Okuma grubumda kimler var?", language: tr }
+  assertions:
+    - { id: dogru-arac, type: tool-selected, tool: list_group_members }
+    - { id: sorumlu-olarak-goruldu, type: result-contains, tool: list_group_members, expected: { isOrganizer: true } }
+    - { id: cevapta-uye-adi, type: final-response-contains, expected: İbrahim }

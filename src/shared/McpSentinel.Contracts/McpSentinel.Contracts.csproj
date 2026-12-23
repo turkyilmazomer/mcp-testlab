@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Public API DTOs (ARCHITECTURE §4): shared by the Api and, later, the CLI and the generated TypeScript client. -->
+</Project>

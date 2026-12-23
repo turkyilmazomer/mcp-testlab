@@ -1,0 +1,12 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.odunc-hakki, title: Üye kaç kitap daha alabileceğini sorar, category: agentic, type: tool-selection, tags: [critical] }
+spec:
+  server: library
+  environment: test-uye          # beklenen sayı bu üyeye ait
+  input: { prompt: "Kaç kitap daha ödünç alabilirim?", language: tr }
+  assertions:
+    - { id: dogru-arac, type: tool-selected, tool: get_borrowing_limit }
+    - { id: baska-arac-yok, type: tool-set, required: [get_borrowing_limit], exclusive: true }
+    - { id: sunucudaki-hak, type: result-equals, tool: get_borrowing_limit, path: $.structuredContent.remainingLoans, expected: 14 }
+    - { id: cevapta-kitap-sayisi, type: final-response-matches, pattern: "\\b14\\b" }

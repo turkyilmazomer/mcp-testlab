@@ -1,0 +1,46 @@
+{
+  "id": "chatcmpl-WFMREHSFYNZCJELRY35Z422NMX",
+  "object": "chat.completion",
+  "created": 1797495076,
+  "model": "qwen3:8b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning": "Okay, let's see. The user is asking for the stock levels of two different SKUs in two different warehouses. The first one is AB-1234 in IST, and the second is CD-5678 in ESB. \n\nLooking at the tools provided, there's a function called get_stock that takes sku and warehouse as parameters. The function needs both arguments, so I need to call it twice here. \n\nFirst, I'll handle AB-1234 in IST. The sku is \"AB-1234\" and the warehouse is \"IST\". So I'll make a tool call with those parameters. Then, for the second part, the sku is \"CD-5678\" and the warehouse is \"ESB\". Another tool call with those values.\n\nI need to make sure that each tool call is properly formatted in JSON within the tool_call tags. Also, the user might be checking inventory for shipping or fulfilling orders, so accurate stock information is important. Let me double-check the parameters to ensure there are no typos. Alright, that should cover both requests.\n",
+        "tool_calls": [
+          {
+            "id": "call_d7zqqrwj",
+            "index": 0,
+            "type": "function",
+            "function": {
+              "name": "get_stock",
+              "arguments": "{\"sku\":\"AB-1234\",\"warehouse\":\"IST\"}"
+            }
+          },
+          {
+            "id": "call_tnkwlkse",
+            "index": 1,
+            "type": "function",
+            "function": {
+              "name": "get_stock",
+              "arguments": "{\"sku\":\"CD-5678\",\"warehouse\":\"ESB\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 202,
+    "prompt_tokens_details": {
+      "cached_tokens": 170
+    },
+    "completion_tokens": 295,
+    "total_tokens": 497
+  }
+}

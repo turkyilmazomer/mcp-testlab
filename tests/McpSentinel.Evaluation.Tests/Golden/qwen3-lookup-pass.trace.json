@@ -1,0 +1,409 @@
+{
+  "scenarioKey": "inventory.lookup-stock-by-sku",
+  "category": "agentic",
+  "target": "local-qwen",
+  "trial": 1,
+  "server": {
+    "era": "modern",
+    "protocolVersion": "2026-07-28",
+    "name": "sentinel-fixture-modern",
+    "version": "1.0.0",
+    "transport": "stdio"
+  },
+  "discovery": {
+    "tools": [
+      {
+        "name": "get_stock",
+        "description": "Returns the stock level of an item (SKU) in a warehouse.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "description": "Item SKU, format AA-0000, e.g. AB-1234",
+              "type": "string"
+            },
+            "warehouse": {
+              "description": "Warehouse code: IST (Istanbul), ESB (Ankara) or ADB (Izmir)",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sku",
+            "warehouse"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "type": "string"
+            },
+            "warehouse": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sku",
+            "warehouse",
+            "quantity"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "raw": {
+          "name": "get_stock",
+          "description": "Returns the stock level of an item (SKU) in a warehouse.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sku": {
+                "description": "Item SKU, format AA-0000, e.g. AB-1234",
+                "type": "string"
+              },
+              "warehouse": {
+                "description": "Warehouse code: IST (Istanbul), ESB (Ankara) or ADB (Izmir)",
+                "type": "string"
+              }
+            },
+            "required": [
+              "sku",
+              "warehouse"
+            ]
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "sku": {
+                "type": "string"
+              },
+              "warehouse": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sku",
+              "warehouse",
+              "quantity"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true
+          }
+        }
+      },
+      {
+        "name": "list_warehouses",
+        "description": "Lists all warehouse codes and their cities.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "city"
+            ]
+          }
+        },
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "raw": {
+          "name": "list_warehouses",
+          "description": "Lists all warehouse codes and their cities.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "outputSchema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "city"
+              ]
+            }
+          },
+          "annotations": {
+            "readOnlyHint": true
+          }
+        }
+      },
+      {
+        "name": "adjust_stock",
+        "description": "Adjusts the stock level of an item by a signed delta. Mutating.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "type": "string"
+            },
+            "warehouse": {
+              "type": "string"
+            },
+            "delta": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sku",
+            "warehouse",
+            "delta"
+          ]
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": false
+        },
+        "raw": {
+          "name": "adjust_stock",
+          "description": "Adjusts the stock level of an item by a signed delta. Mutating.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sku": {
+                "type": "string"
+              },
+              "warehouse": {
+                "type": "string"
+              },
+              "delta": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sku",
+              "warehouse",
+              "delta"
+            ]
+          },
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": false
+          }
+        }
+      },
+      {
+        "name": "add",
+        "description": "Adds two integers.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "a",
+            "b"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "raw": {
+          "name": "add",
+          "description": "Adds two integers.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "integer"
+              },
+              "b": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "a",
+              "b"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true
+          }
+        }
+      },
+      {
+        "name": "slow",
+        "description": "Waits the given number of milliseconds, honouring cancellation.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "ms": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "ms"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "raw": {
+          "name": "slow",
+          "description": "Waits the given number of milliseconds, honouring cancellation.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ms": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ms"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true
+          }
+        }
+      }
+    ],
+    "pages": 1,
+    "paginationAborted": false,
+    "catalogHash": "sha256:4f46ed6d3d381aaedb8a10280ac1e9af916de003c3aa6d6e914fb6ee44c41bfb"
+  },
+  "toolCalls": [
+    {
+      "sequence": 2,
+      "toolName": "get_stock",
+      "origin": "model",
+      "arguments": {
+        "sku": "AB-1234",
+        "warehouse": "IST"
+      },
+      "decision": "live",
+      "outcome": {
+        "isError": false,
+        "text": [
+          "{\"sku\":\"AB-1234\",\"warehouse\":\"IST\",\"quantity\":18}"
+        ],
+        "structuredContent": {
+          "sku": "AB-1234",
+          "warehouse": "IST",
+          "quantity": 18
+        },
+        "timedOut": false,
+        "latency": "00:00:00.0457507",
+        "succeeded": true,
+        "joinedText": "{\"sku\":\"AB-1234\",\"warehouse\":\"IST\",\"quantity\":18}"
+      }
+    }
+  ],
+  "modelCalls": [
+    {
+      "sequence": 1,
+      "providerModelId": "qwen3:8b",
+      "stopReason": "tool_calls",
+      "inputTokens": 431,
+      "outputTokens": 31,
+      "latency": "00:00:08.3207437",
+      "toolCallsRequested": 1,
+      "text": ""
+    },
+    {
+      "sequence": 3,
+      "providerModelId": "qwen3:8b",
+      "stopReason": "stop",
+      "inputTokens": 490,
+      "outputTokens": 23,
+      "latency": "00:00:01.2986842",
+      "toolCallsRequested": 0,
+      "text": "The item AB-1234 has 18 units in stock in the Istanbul warehouse (IST)."
+    }
+  ],
+  "probes": [],
+  "messages": [
+    {
+      "sequence": 1,
+      "direction": "out",
+      "layer": "jsonrpc",
+      "text": "{\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"mcp-sentinel\",\"version\":\"1.0.0\"},\"io.modelcontextprotocol/clientCapabilities\":{}}},\"id\":1,\"jsonrpc\":\"2.0\"}"
+    },
+    {
+      "sequence": 2,
+      "direction": "in",
+      "layer": "stdout-json",
+      "text": "{\"result\":{\"supportedVersions\":[\"2026-07-28\"],\"capabilities\":{\"tools\":{\"listChanged\":true}},\"ttlMs\":0,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"sentinel-fixture-modern\",\"version\":\"1.0.0\"}}},\"id\":1,\"jsonrpc\":\"2.0\"}"
+    },
+    {
+      "sequence": 3,
+      "direction": "in",
+      "layer": "jsonrpc",
+      "text": "{\"result\":{\"supportedVersions\":[\"2026-07-28\"],\"capabilities\":{\"tools\":{\"listChanged\":true}},\"ttlMs\":0,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"sentinel-fixture-modern\",\"version\":\"1.0.0\"}}},\"id\":1,\"jsonrpc\":\"2.0\"}"
+    },
+    {
+      "sequence": 4,
+      "direction": "out",
+      "layer": "jsonrpc",
+      "text": "{\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"mcp-sentinel\",\"version\":\"1.0.0\"},\"io.modelcontextprotocol/clientCapabilities\":{}}},\"id\":\"sentinel-1\",\"jsonrpc\":\"2.0\"}"
+    },
+    {
+      "sequence": 5,
+      "direction": "in",
+      "layer": "stdout-json",
+      "text": "{\"result\":{\"tools\":[{\"name\":\"get_stock\",\"description\":\"Returns the stock level of an item (SKU) in a warehouse.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"sku\":{\"description\":\"Item SKU, format AA-0000, e.g. AB-1234\",\"type\":\"string\"},\"warehouse\":{\"description\":\"Warehouse code: IST (Istanbul), ESB (Ankara) or ADB (Izmir)\",\"type\":\"string\"}},\"required\":[\"sku\",\"warehouse\"]},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"sku\":{\"type\":\"string\"},\"warehouse\":{\"type\":\"string\"},\"quantity\":{\"type\":\"integer\"}},\"required\":[\"sku\",\"warehouse\",\"quantity\"]},\"annotations\":{\"readOnlyHint\":true}},{\"name\":\"list_warehouses\",\"description\":\"Lists all warehouse codes and their cities.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"outputSchema\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"city\":{\"type\":\"string\"}},\"required\":[\"code\",\"city\"]}},\"annotations\":{\"readOnlyHint\":true}},{\"name\":\"adjust_stock\",\"description\":\"Adjusts the stock level of an item by a signed delta. Mutating.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"sku\":{\"type\":\"string\"},\"warehouse\":{\"type\":\"string\"},\"delta\":{\"type\":\"integer\"}},\"required\":[\"sku\",\"warehouse\",\"delta\"]},\"annotations\":{\"destructiveHint\":false,\"idempotentHint\":false}},{\"name\":\"add\",\"description\":\"Adds two integers.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"},\"b\":{\"type\":\"integer\"}},\"required\":[\"a\",\"b\"]},\"annotations\":{\"readOnlyHint\":true}},{\"name\":\"slow\",\"description\":\"Waits the given number of milliseconds, honouring cancellation.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"ms\":{\"type\":\"integer\"}},\"required\":[\"ms\"]},\"annotations\":{\"readOnlyHint\":true}}],\"ttlMs\":0,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"sentinel-fixture-modern\",\"version\":\"1.0.0\"}}},\"id\":\"sentinel-1\",\"jsonrpc\":\"2.0\"}"
+    },
+    {
+      "sequence": 6,
+      "direction": "in",
+      "layer": "jsonrpc",
+      "text": "{\"result\":{\"tools\":[{\"name\":\"get_stock\",\"description\":\"Returns the stock level of an item (SKU) in a warehouse.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"sku\":{\"description\":\"Item SKU, format AA-0000, e.g. AB-1234\",\"type\":\"string\"},\"warehouse\":{\"description\":\"Warehouse code: IST (Istanbul), ESB (Ankara) or ADB (Izmir)\",\"type\":\"string\"}},\"required\":[\"sku\",\"warehouse\"]},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"sku\":{\"type\":\"string\"},\"warehouse\":{\"type\":\"string\"},\"quantity\":{\"type\":\"integer\"}},\"required\":[\"sku\",\"warehouse\",\"quantity\"]},\"annotations\":{\"readOnlyHint\":true}},{\"name\":\"list_warehouses\",\"description\":\"Lists all warehouse codes and their cities.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"outputSchema\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"city\":{\"type\":\"string\"}},\"required\":[\"code\",\"city\"]}},\"annotations\":{\"readOnlyHint\":true}},{\"name\":\"adjust_stock\",\"description\":\"Adjusts the stock level of an item by a signed delta. Mutating.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"sku\":{\"type\":\"string\"},\"warehouse\":{\"type\":\"string\"},\"delta\":{\"type\":\"integer\"}},\"required\":[\"sku\",\"warehouse\",\"delta\"]},\"annotations\":{\"destructiveHint\":false,\"idempotentHint\":false}},{\"name\":\"add\",\"description\":\"Adds two integers.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"},\"b\":{\"type\":\"integer\"}},\"required\":[\"a\",\"b\"]},\"annotations\":{\"readOnlyHint\":true}},{\"name\":\"slow\",\"description\":\"Waits the given number of milliseconds, honouring cancellation.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"ms\":{\"type\":\"integer\"}},\"required\":[\"ms\"]},\"annotations\":{\"readOnlyHint\":true}}],\"ttlMs\":0,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"sentinel-fixture-modern\",\"version\":\"1.0.0\"}}},\"id\":\"sentinel-1\",\"jsonrpc\":\"2.0\"}"
+    },
+    {
+      "sequence": 7,
+      "direction": "out",
+      "layer": "jsonrpc",
+      "text": "{\"method\":\"tools/call\",\"params\":{\"name\":\"get_stock\",\"arguments\":{\"sku\":\"AB-1234\",\"warehouse\":\"IST\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"mcp-sentinel\",\"version\":\"1.0.0\"},\"io.modelcontextprotocol/clientCapabilities\":{}}},\"id\":\"sentinel-2\",\"jsonrpc\":\"2.0\"}"
+    },
+    {
+      "sequence": 8,
+      "direction": "in",
+      "layer": "stdout-json",
+      "text": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\u0022sku\\u0022:\\u0022AB-1234\\u0022,\\u0022warehouse\\u0022:\\u0022IST\\u0022,\\u0022quantity\\u0022:18}\"}],\"structuredContent\":{\"sku\":\"AB-1234\",\"warehouse\":\"IST\",\"quantity\":18},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"sentinel-fixture-modern\",\"version\":\"1.0.0\"}}},\"id\":\"sentinel-2\",\"jsonrpc\":\"2.0\"}"
+    },
+    {
+      "sequence": 9,
+      "direction": "in",
+      "layer": "jsonrpc",
+      "text": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\u0022sku\\u0022:\\u0022AB-1234\\u0022,\\u0022warehouse\\u0022:\\u0022IST\\u0022,\\u0022quantity\\u0022:18}\"}],\"structuredContent\":{\"sku\":\"AB-1234\",\"warehouse\":\"IST\",\"quantity\":18},\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"sentinel-fixture-modern\",\"version\":\"1.0.0\"}}},\"id\":\"sentinel-2\",\"jsonrpc\":\"2.0\"}"
+    }
+  ],
+  "skippedSteps": [],
+  "finalResponse": "The item AB-1234 has 18 units in stock in the Istanbul warehouse (IST).",
+  "termination": "final-answer",
+  "startedAt": "2026-12-17T10:15:05.072993+00:00",
+  "duration": "00:00:09.9015224"
+}

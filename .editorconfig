@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{json,yaml,yml,xml,csproj,props,targets}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:suggestion
+dotnet_sort_system_directives_first = true
+# Tests and fixtures use underscores in names
+dotnet_diagnostic.CA1707.severity = none
+# Corvus.Text.Json ships a style analyzer to consumers ("prefer UTF-8 literals"); not applicable to our code.
+dotnet_diagnostic.CTJ001.severity = none

@@ -1,0 +1,66 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $name := include "sentinel.name" . -}}
+{{- $np := .Values.networkPolicy -}}
+# Api: reachable on 8443 only (from the listed peers, or from anywhere when none are listed).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-api
+  labels:
+    {{- include "sentinel.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: api
+  policyTypes: [Ingress{{ if $np.platformEgress }}, Egress{{ end }}]
+  ingress:
+    - ports: [{ port: 8443, protocol: TCP }]
+      {{- with $np.apiIngressFrom }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  {{- if $np.platformEgress }}
+  egress:
+    - ports: [{ port: {{ $np.dnsPort }}, protocol: UDP }, { port: {{ $np.dnsPort }}, protocol: TCP }]
+    {{- toYaml $np.platformEgress | nindent 4 }}
+  {{- end }}
+{{- range $pool := .Values.workers.pools }}
+---
+# Worker pool {{ $pool.name }}: no inbound traffic; outbound only to DNS, the Api, the broker and this pool's targets
+# (SECURITY §8.2 — the platform's own networks are never MCP or model targets).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-worker-{{ $pool.name }}
+  labels:
+    {{- include "sentinel.labels" $ | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/component: worker
+      mcp-sentinel/pool: {{ $pool.name }}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - ports: [{ port: {{ $np.dnsPort }}, protocol: UDP }, { port: {{ $np.dnsPort }}, protocol: TCP }]
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ $.Release.Name }}
+              app.kubernetes.io/component: api
+      ports: [{ port: 8443, protocol: TCP }]
+    {{- if not $np.brokerEgress }}{{ fail "networkPolicy.brokerEgress is required for workers: the RabbitMQ peers and ports" }}{{ end }}
+    {{- toYaml $np.brokerEgress | nindent 4 }}
+    {{- range $target := $pool.egressTargets }}
+    - to: [{ ipBlock: { cidr: {{ $target.cidr | quote }} } }]
+      {{- with $target.ports }}
+      ports:
+        {{- range . }}
+        - { port: {{ . }}, protocol: TCP }
+        {{- end }}
+      {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}

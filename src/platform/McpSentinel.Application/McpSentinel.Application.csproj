@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Use cases, authorization and ports. No HTTP, no SQL: persistence is behind ports implemented in Infrastructure. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../McpSentinel.Domain/McpSentinel.Domain.csproj" />
+    <ProjectReference Include="../../shared/McpSentinel.Contracts/McpSentinel.Contracts.csproj" />
+    <!-- Scenario format: server connections, model parameters and agent profiles use the sentinel.yaml schema. -->
+    <ProjectReference Include="../../engine/McpSentinel.Scenarios/McpSentinel.Scenarios.csproj" />
+    <!-- Pure evaluation (ADR-004): the finalizer aggregates with exactly the code the CLI uses. -->
+    <ProjectReference Include="../../engine/McpSentinel.Evaluation/McpSentinel.Evaluation.csproj" />
+  </ItemGroup>
+</Project>

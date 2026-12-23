@@ -1,0 +1,25 @@
+{
+  "solution": {
+    "path": "McpSentinel.slnx",
+    "projects": [
+      "samples/fixture-mcp-server-dotnet/McpSentinel.Fixtures.McpServer.Legacy/McpSentinel.Fixtures.McpServer.Legacy.csproj",
+      "samples/fixture-mcp-server-dotnet/McpSentinel.Fixtures.McpServer/McpSentinel.Fixtures.McpServer.csproj",
+      "samples/fixture-mcp-server-dotnet/McpSentinel.Fixtures.RawServer/McpSentinel.Fixtures.RawServer.csproj",
+      "samples/fixture-mcp-server-library/McpSentinel.Fixtures.LibraryServer.csproj",
+      "src/engine/McpSentinel.Evaluation/McpSentinel.Evaluation.csproj",
+      "src/engine/McpSentinel.Orchestration/McpSentinel.Orchestration.csproj",
+      "src/engine/McpSentinel.Protocol/McpSentinel.Protocol.csproj",
+      "src/engine/McpSentinel.Providers/McpSentinel.Providers.csproj",
+      "src/engine/McpSentinel.Scenarios/McpSentinel.Scenarios.csproj",
+      "src/hosts/McpSentinel.Cli/McpSentinel.Cli.csproj",
+      "src/shared/McpSentinel.Contracts/McpSentinel.Contracts.csproj",
+      "tests/McpSentinel.Architecture.Tests/McpSentinel.Architecture.Tests.csproj",
+      "tests/McpSentinel.Cli.Tests/McpSentinel.Cli.Tests.csproj",
+      "tests/McpSentinel.Evaluation.Tests/McpSentinel.Evaluation.Tests.csproj",
+      "tests/McpSentinel.Orchestration.Tests/McpSentinel.Orchestration.Tests.csproj",
+      "tests/McpSentinel.Protocol.Tests/McpSentinel.Protocol.Tests.csproj",
+      "tests/McpSentinel.Providers.Tests/McpSentinel.Providers.Tests.csproj",
+      "tests/McpSentinel.Scenarios.Tests/McpSentinel.Scenarios.Tests.csproj"
+    ]
+  }
+}

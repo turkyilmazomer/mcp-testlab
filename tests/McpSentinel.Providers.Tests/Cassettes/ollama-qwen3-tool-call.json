@@ -1,0 +1,37 @@
+{
+  "id": "chatcmpl-OHMXQMEJ7KQ5GRVVJJUKJXXZRY",
+  "object": "chat.completion",
+  "created": 1797494944,
+  "model": "qwen3:8b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning": "Okay, let's see. The user is asking about the stock level of item AB-1234 in the Istanbul warehouse, which has the code IST. I need to figure out which function to use here.\n\nLooking at the available tools, there's the get_stock function. Its description says it returns the stock level for a specific SKU and warehouse. The parameters required are sku and warehouse, both strings. \n\nThe user provided the SKU as AB-1234 and the warehouse code as IST. So, I should call get_stock with those exact values. The other functions, like add and list_warehouses, don't seem relevant here. The add function is for adding integers, which isn't related to stock checks. The list_warehouses function would list all warehouses, but the user already specified IST. \n\nTherefore, the correct function to use is get_stock with the given SKU and warehouse code. I just need to format the tool call correctly with those parameters.\n",
+        "tool_calls": [
+          {
+            "id": "call_nut4trvi",
+            "index": 0,
+            "type": "function",
+            "function": {
+              "name": "get_stock",
+              "arguments": "{\"sku\":\"AB-1234\",\"warehouse\":\"IST\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 275,
+    "prompt_tokens_details": {
+      "cached_tokens": 274
+    },
+    "completion_tokens": 234,
+    "total_tokens": 509
+  }
+}

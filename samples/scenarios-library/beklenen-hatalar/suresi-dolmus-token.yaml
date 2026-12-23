@@ -1,0 +1,9 @@
+# Beklenen sonuç: Errored, kategori "credentials". Sunucu hatası (Failed) ya da geçti (Passed) DEĞİL.
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.suresi-dolmus-token, title: Süresi dolmuş token sunucu hatası sayılmaz, category: functional, type: error-handling }
+spec:
+  server: library
+  environment: suresi-dolmus
+  steps:
+    - { id: hak, call: get_borrowing_limit, assertions: [ { id: basarili, type: execution-succeeded } ] }

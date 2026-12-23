@@ -1,0 +1,80 @@
+# MCP TestLab — central regression run as an Azure DevOps job template (ARCHITECTURE §13, OQ-11 default).
+# The platform's workers run the golden dataset against the server version this pipeline deployed; the platform's
+# finalizer decides the verdict and the quality gate, which decides this job's result (exit 0 passed, 1 gate failed,
+# 2 inconclusive, 3 input, 4 token/permission, 5 platform unreachable). Results are release evidence on the platform.
+#
+# Requires: a CI token of the platform project in a secret variable SENTINEL_TOKEN (Library variable group, secret),
+# the repository's sentinel.yaml naming the platform project (metadata.project), and the CLI image
+# (deployment/docker/cli.Dockerfile) in your registry. Use from a pipeline:
+#
+#   jobs:
+#   - template: deployment/ci/azure-devops/sentinel-central-run.yml
+#     parameters: { platformUrl: https://sentinel.example.internal, dataset: inventory-golden, environment: test }
+
+parameters:
+- name: platformUrl
+  type: string
+- name: dataset
+  type: string
+- name: environment
+  type: string
+  default: test
+- name: serverVersion
+  type: string
+  default: $(Build.SourceVersion)
+- name: gate            # a policy key of the platform project; empty = the dataset's gate or the project default
+  type: string
+  default: ''
+- name: baseline        # a central run id or a dataset baseline tag; empty = the dataset's default baseline
+  type: string
+  default: ''
+- name: projectFile
+  type: string
+  default: sentinel.yaml
+- name: cliImage
+  type: string
+  default: registry.example.internal/mcp-sentinel/cli:latest
+- name: reportsDirectory
+  type: string
+  default: $(Build.ArtifactStagingDirectory)/sentinel
+
+jobs:
+- job: sentinel_central_run
+  displayName: MCP TestLab central run (${{ parameters.dataset }})
+  container: ${{ parameters.cliImage }}
+  timeoutInMinutes: 120
+  steps:
+  - checkout: self
+  - script: |
+      set -eu
+      mkdir -p "${{ parameters.reportsDirectory }}"
+      sentinel run --remote --wait \
+        --project "${{ parameters.projectFile }}" \
+        --dataset "${{ parameters.dataset }}" \
+        --env "${{ parameters.environment }}" \
+        --server-version "${{ parameters.serverVersion }}" \
+        ${{ if ne(parameters.gate, '') }}--gate "${{ parameters.gate }}"${{ end }} \
+        ${{ if ne(parameters.baseline, '') }}--baseline "${{ parameters.baseline }}"${{ end }} \
+        --report "junit:${{ parameters.reportsDirectory }}/junit.xml" \
+        --report "json:${{ parameters.reportsDirectory }}/run.json" \
+        --report "md:${{ parameters.reportsDirectory }}/summary.md" \
+        --report "html:${{ parameters.reportsDirectory }}/report.html" \
+        --report "sarif:${{ parameters.reportsDirectory }}/report.sarif"
+    displayName: Central run, gate and reports
+    env:
+      SENTINEL_URL: ${{ parameters.platformUrl }}
+      SENTINEL_TOKEN: $(SENTINEL_TOKEN)     # secret variables are not mapped automatically
+  - task: PublishTestResults@2
+    displayName: Publish JUnit (scenarios and gate rules)
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: ${{ parameters.reportsDirectory }}/junit.xml
+      testRunTitle: MCP TestLab ${{ parameters.dataset }}
+      failTaskOnFailedTests: false        # the gate already decided the job's result
+  - task: PublishPipelineArtifact@1
+    displayName: Publish reports (JSON, Markdown, HTML, SARIF)
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: ${{ parameters.reportsDirectory }}
+      artifact: mcp-sentinel-reports

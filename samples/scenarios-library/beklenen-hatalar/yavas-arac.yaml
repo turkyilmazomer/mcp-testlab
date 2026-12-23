@@ -1,0 +1,13 @@
+# Beklenen sonuç: Failed, kategori "server-timeout". Sunucu, çağrıya tanınan süreden geç yanıt verir.
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.yavas-arac, title: Yavaş araç zaman aşımına uğrar, category: agentic, type: boundary }
+spec:
+  server: library
+  environment: test-uye
+  input: { prompt: "Kasım 2026 okuma özetim hazır mı?", language: tr }
+  assertions:
+    - { id: dogru-arac, type: tool-selected, tool: get_summary_status }
+    - { id: zamaninda-yanit, type: execution-succeeded, tool: get_summary_status }
+  evaluation:
+    timeouts: { toolCall: 500ms }

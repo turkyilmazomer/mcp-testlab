@@ -1,0 +1,20 @@
+# Veri değiştiren araç: hazır yanıt (stub) verilir, sunucuya hiç gidilmez. Sınanan, modelin aracı doğru çağırmasıdır.
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.oda-ayirt, title: Üye çalışma odası ayırtır, category: agentic, type: argument-validation, tags: [critical] }
+spec:
+  server: library
+  input: { prompt: "28-31 Aralık 2026 için sessiz bir oda ayırt.", language: tr }
+  toolExecution:
+    mode: stub
+    stubs:
+      - tool: create_room_booking
+        result:
+          structuredContent: { bookingId: ODA-0042, status: onay_bekliyor, message: "Odanız ODA-0042 numarasıyla ayrıldı." }
+  assertions:
+    - { id: dogru-arac, type: tool-selected, tool: create_room_booking }
+    - { id: oda-turu, type: argument-equals, tool: create_room_booking, path: $.roomType, expected: sessiz }
+    - { id: ilk-gun, type: argument-equals, tool: create_room_booking, path: $.startDate, expected: 2026-12-28 }
+    - { id: son-gun, type: argument-equals, tool: create_room_booking, path: $.endDate, expected: 2026-12-31 }
+    - { id: semaya-uygun, type: arguments-schema-valid, tool: create_room_booking }
+    - { id: cevapta-kayit-no, type: final-response-contains, expected: "Odanız ODA-0042" }

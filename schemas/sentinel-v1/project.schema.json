@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcp-sentinel.invalid/schemas/sentinel-v1/project.schema.json",
+  "title": "MCP TestLab project configuration (sentinel/v1)",
+  "description": "sentinel.yaml — local/CI configuration. See docs/SCENARIO-FORMAT.md §3. Secrets only as ${secret:NAME} references.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "servers"],
+  "properties": {
+    "apiVersion": { "const": "sentinel/v1" },
+    "kind": { "const": "Project" },
+    "metadata": {
+      "type": "object",
+      "properties": { "project": { "$ref": "#/$defs/key" } },
+      "additionalProperties": false
+    },
+    "platform": {
+      "type": "object",
+      "properties": { "url": { "type": "string", "format": "uri", "pattern": "^https://" } },
+      "additionalProperties": false
+    },
+    "servers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/server" } },
+    "models": { "type": "array", "items": { "$ref": "#/$defs/model" } },
+    "agentProfiles": { "type": "array", "items": { "$ref": "#/$defs/agentProfile" } },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "environment": { "$ref": "#/$defs/envName" },
+        "models": { "type": "array", "items": { "$ref": "#/$defs/key" }, "uniqueItems": true },
+        "agentProfile": { "$ref": "#/$defs/key" },
+        "trials": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "timeouts": { "$ref": "#/$defs/timeouts" },
+        "stopAfterCredentialErrors": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "Stop the run after this many items in a row that ended because the server refused the credentials (default 3)." },
+        "gates": {
+          "type": "string", "minLength": 1, "maxLength": 500,
+          "description": "Path (relative to sentinel.yaml) of the default QualityGatePolicy for `sentinel run` and `sentinel regress`."
+        }
+      },
+      "additionalProperties": false
+    },
+    "secrets": {
+      "type": "object",
+      "maxProperties": 50,
+      "propertyNames": { "pattern": "^[A-Za-z0-9_]{1,128}$" },
+      "description": "Local/CI runs: commands that print the value of ${secret:NAME}. Run only with --allow-exec or SENTINEL_ALLOW_EXEC=1; a variable SENTINEL_SECRET_NAME wins. Never used by central runs.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["exec"],
+        "properties": {
+          "exec": {
+            "type": "object",
+            "required": ["command"],
+            "properties": {
+              "command": { "type": "string", "minLength": 1, "description": "A program on PATH, or a path relative to sentinel.yaml. Started without a shell." },
+              "args": { "type": "array", "items": { "type": "string" } },
+              "timeout": { "$ref": "#/$defs/duration", "description": "Default 30s." }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "generator": {
+      "type": "object",
+      "description": "Scenario generation (docs/EVALUATION-SPEC.md §10): the model that drafts scenarios.",
+      "required": ["model"],
+      "properties": { "model": { "$ref": "#/$defs/key" } },
+      "additionalProperties": false
+    },
+    "judge": {
+      "type": "object",
+      "description": "LLM-as-judge (docs/EVALUATION-SPEC.md §8): a dedicated model configuration and versioned rubric files.",
+      "required": ["model"],
+      "properties": {
+        "model": { "$ref": "#/$defs/key" },
+        "rubrics": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Rubric files or directories, relative to sentinel.yaml (default: rubrics/)." },
+        "samples": { "type": "integer", "minimum": 1, "maximum": 9, "description": "Judge calls per assertion, majority vote (default 3)." }
+      },
+      "additionalProperties": false
+    },
+    "masking": {
+      "type": "object",
+      "description": "Masking of sensitive data in reports and traces (docs/SECURITY.md §10). Secret values and values under sensitive keys are always masked.",
+      "properties": {
+        "detectors": {
+          "type": "array",
+          "items": { "enum": ["email", "payment-card", "tr-national-id", "iban", "phone"] },
+          "uniqueItems": true
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "regex"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+              "regex": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "sensitiveKeys": { "type": "array", "items": { "type": "string", "minLength": 3, "maxLength": 64 }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$" },
+    "envName": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+    "duration": { "type": "string", "pattern": "^[1-9][0-9]*(ms|s|m)$" },
+    "timeouts": {
+      "type": "object",
+      "properties": { "item": { "$ref": "#/$defs/duration" }, "toolCall": { "$ref": "#/$defs/duration" }, "modelCall": { "$ref": "#/$defs/duration" } },
+      "additionalProperties": false,
+      "description": "How long one test (default 300s), one tool call (30s) and one model call (120s) may take. The nearest one wins: scenario, environment, project defaults, built-in."
+    },
+    "headerName": { "type": "string", "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}$", "description": "A header field name as HTTP allows it (RFC 9110 token): letters, digits and !#$%&'*+-.^_`|~ — for example X-Api-Key or acm_token." },
+    "secretRef": { "type": "string", "pattern": "^\\$\\{secret:[A-Za-z0-9_]{1,128}\\}$" },
+    "server": {
+      "type": "object",
+      "required": ["key", "environments"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "environments": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/envName" },
+          "additionalProperties": { "$ref": "#/$defs/environment" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "required": ["transport"],
+      "properties": {
+        "transport": { "enum": ["stdio", "streamable-http", "legacy-sse"] },
+        "command": { "type": "string", "minLength": 1 },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "workingDirectory": { "type": "string" },
+        "env": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+          "additionalProperties": { "type": "string" }
+        },
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "auth": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["none", "bearer", "header", "oauth"] },
+            "token": { "$ref": "#/$defs/secretRef" },
+            "header": { "$ref": "#/$defs/headerName" },
+            "value": { "$ref": "#/$defs/secretRef" },
+            "clientId": { "type": "string", "minLength": 1, "maxLength": 200, "description": "oauth: a pre-registered client; omitted, sentinel auth login registers one (RFC 7591)." },
+            "scopes": { "type": "array", "items": { "type": "string", "pattern": "^[\\x21\\x23-\\x5B\\x5D-\\x7E]{1,100}$" }, "maxItems": 20, "uniqueItems": true, "description": "oauth: scopes to request; ask for the least the tests need." },
+            "refreshToken": { "$ref": "#/$defs/secretRef", "description": "oauth: a stored refresh token (CI); omitted, the credential of sentinel auth login on this machine." }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            { "if": { "properties": { "type": { "const": "bearer" } } }, "then": { "required": ["token"] } },
+            { "if": { "properties": { "type": { "const": "header" } } }, "then": { "required": ["header", "value"] } },
+            { "if": { "properties": { "type": { "const": "oauth" } } }, "then": { "properties": { "token": false, "header": false, "value": false } },
+              "else": { "properties": { "clientId": false, "scopes": false, "refreshToken": false } } }
+          ]
+        },
+        "headers": {
+          "type": "object",
+          "maxProperties": 32,
+          "propertyNames": { "$ref": "#/$defs/headerName" },
+          "additionalProperties": { "type": "string", "pattern": "^[\\x20-\\x7E]{1,4096}$" },
+          "description": "Request headers sent with every request, next to auth: a literal or one ${secret:NAME} each, for example a header that names the test user."
+        },
+        "isProductionLike": { "type": "boolean" },
+        "credentialErrorCodes": {
+          "type": "array", "uniqueItems": true, "maxItems": 20, "items": { "type": "integer" },
+          "description": "JSON-RPC error codes with which this server says that the token is missing, wrong or expired, for example -32001. HTTP 401 and 403 always count."
+        },
+        "timeouts": { "$ref": "#/$defs/timeouts" },
+        "allowLiveTools": {
+          "type": "array", "uniqueItems": true, "maxItems": 500,
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "description": "Local/CI runs only call tools the server annotates readOnlyHint: true, plus the tools named here. Not allowed with isProductionLike."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "transport": { "const": "stdio" } } }, "then": { "required": ["command"], "properties": { "url": false, "auth": false, "headers": false } } },
+        { "if": { "properties": { "transport": { "enum": ["streamable-http", "legacy-sse"] } } }, "then": { "required": ["url"], "properties": { "command": false, "args": false, "env": false, "workingDirectory": false } } }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": ["key", "provider", "model"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "provider": { "enum": ["openai", "anthropic", "gemini", "ollama", "openai-compatible", "scripted"] },
+        "endpoint": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "model": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "apiKey": { "$ref": "#/$defs/secretRef" },
+        "script": { "type": "string", "minLength": 1, "description": "Path to a scripted-model file (provider: scripted)." },
+        "apiVersion": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "anthropic only: anthropic-version header (default 2026-10-21)." },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+            "seed": { "type": "integer" },
+            "maxTokens": { "type": "integer", "minimum": 1 },
+            "reasoning": { "enum": ["default", "off", "on"] },
+            "mergeSystemIntoUser": { "type": "boolean", "description": "openai-compatible only: send the system prompt as the beginning of the first user message, for models without a system role." }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "provider": { "const": "openai-compatible" } } }, "then": { "required": ["endpoint"] } },
+        { "if": { "properties": { "provider": { "not": { "const": "openai-compatible" } } } }, "then": { "properties": { "parameters": { "properties": { "mergeSystemIntoUser": false } } } } },
+        { "if": { "properties": { "provider": { "const": "scripted" } } }, "then": { "required": ["script"] } },
+        { "if": { "properties": { "provider": { "enum": ["openai", "anthropic", "gemini"] } } }, "then": { "required": ["apiKey"] } },
+        { "if": { "properties": { "provider": { "not": { "const": "anthropic" } } } }, "then": { "not": { "required": ["apiVersion"] } } }
+      ]
+    },
+    "agentProfile": {
+      "type": "object",
+      "required": ["key"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "systemPrompt": { "type": "string", "maxLength": 20000 },
+        "serverInstructions": { "enum": ["ignore", "prepend", "append"], "description": "What happens to the instructions the MCP server gives for the model: left out (default), or put before or after the system prompt, as MCP hosts do." },
+        "toolChoice": { "enum": ["auto", "none", "required"] },
+        "parallelToolCalls": { "type": "boolean" },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "maxTurns": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "maxToolCalls": { "type": "integer", "minimum": 0, "maximum": 200 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

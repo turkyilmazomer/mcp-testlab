@@ -1,0 +1,46 @@
+<Solution>
+  <Folder Name="/samples/" />
+  <Folder Name="/samples/demo-mcp-server-payments/">
+    <Project Path="samples/demo-mcp-server-payments/McpSentinel.Samples.PaymentsServer.csproj" />
+  </Folder>
+  <Folder Name="/samples/fixture-mcp-server-dotnet/">
+    <Project Path="samples/fixture-mcp-server-dotnet/McpSentinel.Fixtures.McpServer.Legacy/McpSentinel.Fixtures.McpServer.Legacy.csproj" />
+    <Project Path="samples/fixture-mcp-server-dotnet/McpSentinel.Fixtures.McpServer/McpSentinel.Fixtures.McpServer.csproj" />
+    <Project Path="samples/fixture-mcp-server-dotnet/McpSentinel.Fixtures.RawServer/McpSentinel.Fixtures.RawServer.csproj" />
+  </Folder>
+  <Folder Name="/samples/fixture-mcp-server-library/">
+    <Project Path="samples/fixture-mcp-server-library/McpSentinel.Fixtures.LibraryServer.csproj" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/engine/">
+    <Project Path="src/engine/McpSentinel.Evaluation/McpSentinel.Evaluation.csproj" />
+    <Project Path="src/engine/McpSentinel.Orchestration/McpSentinel.Orchestration.csproj" />
+    <Project Path="src/engine/McpSentinel.Protocol/McpSentinel.Protocol.csproj" />
+    <Project Path="src/engine/McpSentinel.Providers/McpSentinel.Providers.csproj" />
+    <Project Path="src/engine/McpSentinel.Scenarios/McpSentinel.Scenarios.csproj" />
+  </Folder>
+  <Folder Name="/src/platform/">
+    <Project Path="src/platform/McpSentinel.Api/McpSentinel.Api.csproj" />
+    <Project Path="src/platform/McpSentinel.Application/McpSentinel.Application.csproj" />
+    <Project Path="src/platform/McpSentinel.Domain/McpSentinel.Domain.csproj" />
+    <Project Path="src/platform/McpSentinel.Infrastructure/McpSentinel.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/hosts/">
+    <Project Path="src/hosts/McpSentinel.Cli/McpSentinel.Cli.csproj" />
+    <Project Path="src/hosts/McpSentinel.Worker/McpSentinel.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/shared/">
+    <Project Path="src/shared/McpSentinel.Contracts/McpSentinel.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/McpSentinel.Api.Tests/McpSentinel.Api.Tests.csproj" />
+    <Project Path="tests/McpSentinel.Architecture.Tests/McpSentinel.Architecture.Tests.csproj" />
+    <Project Path="tests/McpSentinel.Cli.Tests/McpSentinel.Cli.Tests.csproj" />
+    <Project Path="tests/McpSentinel.Evaluation.Tests/McpSentinel.Evaluation.Tests.csproj" />
+    <Project Path="tests/McpSentinel.Infrastructure.Tests/McpSentinel.Infrastructure.Tests.csproj" />
+    <Project Path="tests/McpSentinel.Orchestration.Tests/McpSentinel.Orchestration.Tests.csproj" />
+    <Project Path="tests/McpSentinel.Protocol.Tests/McpSentinel.Protocol.Tests.csproj" />
+    <Project Path="tests/McpSentinel.Providers.Tests/McpSentinel.Providers.Tests.csproj" />
+    <Project Path="tests/McpSentinel.Scenarios.Tests/McpSentinel.Scenarios.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,13 @@
+# Modelsiz: aracı doğrudan çağırır. Kendi ortamı yok; --env ile verilen her ortamda çalışır.
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: kutuphane.uye-subesi, title: Üyenin şubesi döner, category: functional, type: functional }
+spec:
+  server: library
+  steps:
+    - id: sube
+      call: get_home_branch
+      assertions:
+        - { id: basarili, type: execution-succeeded }
+        - { id: kutuphane-kodu, type: result-contains, expected: { libraryCode: "1000", branch: Çınaraltı Şubesi } }
+        - { id: ciktisi-semaya-uygun, type: result-schema, useOutputSchema: true }

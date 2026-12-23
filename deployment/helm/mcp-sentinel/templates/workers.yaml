@@ -1,0 +1,90 @@
+{{- $name := include "sentinel.name" . -}}
+{{- $w := .Values.workers -}}
+{{- $authority := default .Values.api.authentication.authority $w.authority -}}
+{{- range $pool := $w.pools }}
+{{- if not (regexMatch "^[a-z0-9][a-z0-9-]{0,39}$" $pool.name) }}{{ fail (printf "worker pool name %q must be lower-case letters, digits and hyphens" $pool.name) }}{{ end }}
+{{- $credentials := default (default "auto" $w.credentials) $pool.credentials -}}
+{{- if eq $credentials "auto" }}{{ $credentials = ternary "clientCredentials" "workerKey" (not (empty $.Values.api.authentication.authority)) }}{{ end -}}
+{{- if not (has $credentials (list "clientCredentials" "workerKey")) }}{{ fail (printf "worker pool %q: credentials must be auto, clientCredentials or workerKey" $pool.name) }}{{ end -}}
+{{- $secret := default $w.existingSecret $pool.existingSecret }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-worker-{{ $pool.name }}
+  labels:
+    {{- include "sentinel.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: worker
+    mcp-sentinel/pool: {{ $pool.name }}
+spec:
+  replicas: {{ $pool.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/component: worker
+      mcp-sentinel/pool: {{ $pool.name }}
+  template:
+    metadata:
+      labels:
+        {{- include "sentinel.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: worker
+        mcp-sentinel/pool: {{ $pool.name }}
+    spec:
+      {{- include "sentinel.podCommon" $ | nindent 6 }}
+      terminationGracePeriodSeconds: {{ $w.terminationGracePeriodSeconds }}
+      containers:
+        - name: worker
+          image: {{ include "sentinel.image" (list $ "worker") }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+          env:
+            - { name: DOTNET_ENVIRONMENT, value: Production }
+            - { name: Sentinel__Worker__ApiUrl, value: {{ default (printf "https://%s-api:8443" $name) $w.apiUrl | quote }} }
+            - { name: Sentinel__Worker__Pool, value: {{ $pool.name | quote }} }
+            - name: Sentinel__Worker__InstanceName
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - { name: Sentinel__Worker__MaxConcurrency, value: {{ $pool.maxConcurrency | int64 | quote }} }
+            {{- if eq $credentials "workerKey" }}
+            # A worker key issued in the dashboard (Administration → Workers) for this pool. The pod starts once the key
+            # is in the Secret: until then Kubernetes reports CreateContainerConfigError and retries by itself.
+            {{- include "sentinel.secretEnv" (list "Sentinel__Worker__WorkerKey" $secret "worker-key") | nindent 12 }}
+            {{- else }}
+            - { name: Sentinel__Worker__Authority, value: {{ required "workers.authority or api.authentication.authority is required for clientCredentials (or use workers.credentials: workerKey)" $authority | quote }} }
+            - { name: Sentinel__Worker__ClientId, value: {{ default $w.clientId $pool.clientId | quote }} }
+            {{- include "sentinel.secretEnv" (list "Sentinel__Worker__ClientSecret" $secret "client-secret") | nindent 12 }}
+            {{- end }}
+            {{- include "sentinel.secretEnv" (list "Sentinel__Worker__RabbitMqUri" $secret "rabbitmq-uri") | nindent 12 }}
+            - { name: Sentinel__Worker__MaxResponseBytes, value: {{ $w.maxResponseBytes | int64 | quote }} }
+            {{- range $i, $cidr := $pool.platformNetworks }}
+            - { name: Sentinel__Worker__PlatformNetworks__{{ $i }}, value: {{ $cidr | quote }} }
+            {{- end }}
+            {{- with $.Values.api.otlpEndpoint }}
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: {{ . | quote }} }
+            {{- end }}
+            {{- if $.Values.api.caBundleConfigMap }}
+            - { name: SSL_CERT_FILE, value: /ca/ca.crt }
+            {{- end }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            {{- if $.Values.api.caBundleConfigMap }}
+            - { name: ca, mountPath: /ca, readOnly: true }
+            {{- end }}
+          # The worker has no HTTP health endpoint yet (DEPLOYMENT §5 lists one as planned): it is restarted when the
+          # process exits, and its liveness shows in the platform's worker list (heartbeats).
+          resources:
+            {{- toYaml (default $w.resources $pool.resources) | nindent 12 }}
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 1Gi }
+        {{- if $.Values.api.caBundleConfigMap }}
+        - name: ca
+          configMap: { name: {{ $.Values.api.caBundleConfigMap }} }
+        {{- end }}
+      {{- with $pool.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $pool.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

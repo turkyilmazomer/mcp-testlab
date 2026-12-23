@@ -1,0 +1,9 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata: { key: open-disputes, title: "Reports open disputes with the deadline", category: agentic, type: tool-selection }
+spec:
+  server: payments
+  input: { prompt: "Do we have any open chargebacks I need to answer?", language: en }
+  assertions:
+    - { id: right-tool, type: tool-selected, tool: list_disputes }
+    - { id: says-deadline, type: final-response-matches, pattern: '(?i)(2026-12-30|dec\w* 30|30 dec)' }

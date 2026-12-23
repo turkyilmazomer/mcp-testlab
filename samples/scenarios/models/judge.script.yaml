@@ -1,0 +1,5 @@
+# Scripted judge (deterministic test double): always answers with a valid "pass" verdict.
+# For real judging configure a model such as local-qwen as judge.model.
+rules:
+  - respond:
+      text: '{"verdict": "pass", "score": 5, "rationale": "The quantity in the answer matches the get_stock result.", "confidence": 0.9}'

@@ -1,0 +1,18 @@
+apiVersion: sentinel/v1
+kind: Scenario
+metadata:
+  key: inventory.protocol-conformance
+  title: Inventory server follows the core MCP conformance rules
+  category: protocol
+  type: negative
+spec:
+  server: inventory
+  protocol:
+    rules: [PROTO-J-001, PROTO-J-002, PROTO-TL-002, PROTO-TL-004, PROTO-TL-005, PROTO-TL-006]
+  assertions:
+    - { id: ids-match, type: protocol-rule, rule: PROTO-J-001 }
+    - { id: unknown-method, type: protocol-rule, rule: PROTO-J-002 }
+    - { id: schemas-valid, type: protocol-rule, rule: PROTO-TL-002 }
+    - { id: names-unique, type: protocol-rule, rule: PROTO-TL-004 }
+    - { id: unknown-tool, type: protocol-rule, rule: PROTO-TL-005 }
+    - { id: invalid-args, type: protocol-rule, rule: PROTO-TL-006 }

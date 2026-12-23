@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <PackageReference Include="TngTech.ArchUnitNET" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/engine/McpSentinel.Scenarios/McpSentinel.Scenarios.csproj" />
+    <ProjectReference Include="../../src/engine/McpSentinel.Evaluation/McpSentinel.Evaluation.csproj" />
+    <ProjectReference Include="../../src/engine/McpSentinel.Protocol/McpSentinel.Protocol.csproj" />
+    <ProjectReference Include="../../src/engine/McpSentinel.Providers/McpSentinel.Providers.csproj" />
+    <ProjectReference Include="../../src/engine/McpSentinel.Orchestration/McpSentinel.Orchestration.csproj" />
+    <ProjectReference Include="../../src/hosts/McpSentinel.Cli/McpSentinel.Cli.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
